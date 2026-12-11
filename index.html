@@ -417,7 +417,7 @@ h2 .ic,h3 .ic{width:21px;height:21px}
   </div></header>
   <main id="view"></main>
   <footer class="site">
-    <div>v1.59</div>
+    <div>v1.60</div>
     <div>Artificial Intelligence Designed Exclusively by the American Business Capital Group, Inc. © 2026 All Rights Reserved</div>
   </footer>
 </div>
@@ -440,6 +440,25 @@ var KEY = null, DATA = null;
 var blobCache = {};   // filename -> object URL
 var blobRaw = {};     // filename -> {blob, mime}
 var state = { checked:{}, memberEdits:{}, favorites:[], lineage:[], apptNotes:"", addedItems:[], addedCategories:[], weekends:[] };
+/* Interim December 11 update only: the doctor's full findings, photos, and
+   other analytics had not been added yet, so this is not a complete report. */
+var HEALTH_TRACKING = {
+  latestHeartbeat: {bpm:155, date:"December 11, 2026", gestationalAge:"24w 0d", appointment:"Fetal echocardiogram"},
+  lastRecordedWeight: {value:"13 oz", date:"November 13, 2026", gestationalAge:"20w 0d", appointment:"20-week anatomy scan"},
+  mom: {
+    name:"Kameisha L. Anderson",
+    bloodPressureReadings: [
+      {date:"December 11, 2026", gestationalAge:"24w 0d", systolic:113, diastolic:79, display:"113/79", appointment:"Fetal echocardiogram"}
+    ]
+  },
+  fetalEchocardiogram: {
+    date:"Friday, December 11, 2026",
+    gestationalAge:"24w 0d",
+    status:"Interim results — full report pending",
+    resultsSoFar: {heartbeatBpm:155, heartChambersPresent:4, maternalBloodPressure:"113/79"},
+    stillToCome: ["Doctor's full findings", "Photos", "Other analytics"]
+  }
+};
 
 function hexToBytes(h){ var a=new Uint8Array(h.length/2); for(var i=0;i<a.length;i++) a[i]=parseInt(h.substr(i*2,2),16); return a; }
 function bufToHex(b){ return Array.prototype.map.call(new Uint8Array(b), function(x){ return ("0"+x.toString(16)).slice(-2); }).join(""); }
@@ -539,7 +558,7 @@ function startTicker(){
   var g = gaInfo();
   document.getElementById("ticker").innerHTML =
     "Trey is <b>" + g.wk + " weeks, " + g.dy + " days</b> along · " + g.tri +
-    " · <b>" + g.left + " days</b> to go (" + g.mLeft + " mo, " + g.wLeft + " wk, " + g.dLeft + " d) · Due <b>April 2, 2027</b> · Last heartbeat <b>147 BPM</b> · Weight <b>13 oz</b>";
+    " · <b>" + g.left + " days</b> to go (" + g.mLeft + " mo, " + g.wLeft + " wk, " + g.dLeft + " d) · Due <b>April 2, 2027</b> · Last heartbeat <b>155 BPM</b> (Dec 11) · Nov 13 weight <b>13 oz</b>";
 }
 
 /* ---------- nav & routing ---------- */
@@ -738,7 +757,9 @@ function pageHome(){
     '<div class="n"><b>' + g.wk + 'w ' + g.dy + 'd</b><span>Pregnant</span></div>' +
     '<div class="n"><b>' + g.left + '</b><span>Days to go</span></div>' +
     '<div class="n"><b>' + g.mLeft + 'm ' + g.wLeft + 'w</b><span>Months &amp; weeks</span></div>' +
-    '<div class="n"><b>147</b><span>Heartbeat BPM</span></div></div></div>';
+    '<div class="n"><b>155</b><span>Heartbeat BPM</span></div></div></div>';
+  h += '<div class="card" style="margin:0 0 18px"><h2 style="margin-top:0">' + ic("heart") + 'December 11 fetal echocardiogram — results so far</h2>' +
+    '<p style="margin:0">At <b>24 weeks, 0 days</b>, Trey\'s heartbeat was <b>155 BPM</b> and <b>all four heart chambers are present</b>. Kameisha\'s blood pressure was <b>113/79</b>. The doctor\'s full findings, photos, and other analytics are still to come. Trey\'s last recorded weight remains <b>13 oz from November 13</b>.</p></div>';
   h += '<div class="grid c2"><div class="card"><h2 style="margin-top:0">This week — Week ' + w.week + '</h2>' +
     '<div class="thisweek">' + sizeArt(w.size) + '<div><p style="margin-top:2px">Trey is about the size of <b>' + esc(w.size) + '</b> · ' + esc(w.length) + (w.weight && w.weight!=="—" ? ' · ' + esc(w.weight) : '') + '</p><p>' + esc(w.dev) + '</p></div></div>' +
     '<p><span class="chip">' + esc(g.tri) + '</span> <span class="chip">IVF · Chicago IVF</span> <span class="chip">It\'s a boy!</span></p></div>';
@@ -1581,7 +1602,7 @@ function tlGA(date){ // gestational age from the same anchor the header ticker u
 }
 function tlEvent(ev){
   var st = ev.status || tlStatus(ev.when);
-  var chip = st === "done" ? ' <span class="chip st">✓ Done</span>' : (st === "future" ? ' <span class="chip st">Ahead</span>' : '');
+  var chip = st === "done" ? ' <span class="chip st">✓ Done</span>' : (st === "interim" ? ' <span class="chip st">Results so far</span>' : (st === "future" ? ' <span class="chip st">Ahead</span>' : ''));
   var h = '<div class="ev' + (st === "future" ? ' future' : '') + '"><h3 style="margin:0">' + ic(ev.ic || "star") + esc(ev.title) + chip + '</h3>' +
     '<p style="margin:2px 0;color:var(--muted);font-weight:600">' + esc(ev.date) + (ev.ga ? ' · ' + esc(ev.ga) : '') + '</p>' +
     (ev.note ? '<p style="margin:4px 0">' + esc(ev.note) + '</p>' : '');
@@ -1628,9 +1649,9 @@ var PREG_TL = [
   {when: tlDate(2026, 8, 17), date: "August 17, 2026", title: "First heartbeat", note: "Trey's heartbeat heard for the first time, at week 7, day 3.", ga: "auto"},
   {when: tlDate(2026, 9, 4), date: "September 4, 2026", title: "First OB appointment", note: "First visit with the Duly Health and Care team — the nine doctors who may deliver Trey.", ga: "auto"},
   {when: tlDate(2026, 9, 6), date: "September 6, 2026", title: "Gender reveal party", note: "It's a boy! Jonathan Malick Anderson — “Trey.”", ga: "auto"},
-  {when: null, status: "done", date: "Latest check on record", title: "Heartbeat — 147 BPM", note: "Trey's most recent recorded heartbeat: a strong 147 beats per minute, at the November 13 anatomy scan. Weight at the same scan: 13 oz."},
   {when: tlDate(2026, 11, 12), date: "November 12, 2026", title: "OB appointment", note: "A check-in with the Duly team.", ga: "auto"},
   {when: tlDate(2026, 11, 13), date: "November 13, 2026", title: "20-week anatomy scan — completed", note: "Completed at Duly Health and Care MFM — anatomy scan at 20 weeks 0 days: heartbeat 147 BPM, weight 13 oz, sex confirmed — it's a boy! Head, heart, spine and growth all measured.", ga: "auto", photoKeys: ["us-20w-profile-1","us-20w-face-closeup","us-20w-profile-2","us-20w-3d-face","us-20w-head","us-20w-spine","us-20w-arm-hand","us-20w-lt-arm-hand","us-20w-boy"]},
+  {when: tlDate(2026, 12, 11), status: "interim", date: "December 11, 2026", title: "Fetal echocardiogram — results so far", note: "Interim update at 24 weeks, 0 days: Trey's heartbeat was 155 BPM, all four heart chambers are present, and Kameisha's blood pressure was 113/79. The doctor's full findings, photos, and other analytics are still to come; the full report is not complete yet. Trey's last recorded weight remains 13 oz from November 13.", ga: "auto"},
   {when: tlDate(2027, 2, 1), date: "February 2027 · date to be announced", title: "Baby shower", note: "At Medinah Country Club — the same club where Jon & Kameisha were married."},
   {when: tlDate(2027, 4, 2), date: "April 2, 2027", title: "Due date — Trey arrives!", note: "Jonathan Malick Anderson, the third Jonathan Anderson, is due to meet the family.", ga: "auto"}
 ];
@@ -1639,7 +1660,7 @@ function pageTimeline(which){
   var titles = {
     couple: ["Jon & Kameisha", "From a first meeting in December 2015 to a positive test at the Palace of Versailles — the same story as Our Story, laid out as one timeline."],
     ivf: ["The IVF Timeline", "The Chicago IVF journey, January to September 2026 — from the very first step on January 2, through the summer cycle, to graduating to OB care at week 10."],
-    pregnancy: ["The Pregnancy Timeline", "Trey's milestones from transfer day to due date. Everything up to today is marked Done; what's still to come is Ahead."]
+    pregnancy: ["The Pregnancy Timeline", "Trey's milestones from transfer day to due date. Completed milestones are marked Done, interim updates are labeled Results so far, and what's still to come is Ahead."]
   };
   var t = titles[which] || titles.couple;
   var h = band("Timelines", "") +
@@ -1668,15 +1689,16 @@ function pageTimeline(which){
 
 /* Added on the site itself (the encrypted data file is sealed): appointments announced after it was built. */
 var EXTRA_APPOINTMENTS = [
-  {kind:"upcoming", title:"Fetal echocardiogram", date:"Friday, December 11, 2026", notes:"Trey\u2019s next appointment \u2014 a detailed ultrasound focused on his heart, checking the four chambers, valves, and blood flow."}
+  {kind:"current", statusLabel:"Results so far", title:"Fetal echocardiogram", date:"Friday, December 11, 2026 \u00B7 24w 0d", notes:"Interim results: Trey\u2019s heartbeat was 155 BPM, all four heart chambers are present, and Kameisha\u2019s blood pressure was 113/79. The doctor\u2019s full findings, photos, and other analytics are still to come \u2014 the full report is not complete yet. Trey\u2019s last recorded weight remains 13 oz from November 13."}
 ];
 function allAppointments(){ return (DATA ? DATA.appointments : []).concat(EXTRA_APPOINTMENTS); }
 
 function pageAppointments(){
   var past = allAppointments().filter(function(a){ return a.kind==="past"; });
+  var current = allAppointments().filter(function(a){ return a.kind==="current"; });
   var up = allAppointments().filter(function(a){ return a.kind==="upcoming"; });
   function row(a){
-    var hh = '<div class="card" style="margin-bottom:12px"><h3 style="margin:0">' + ic("calendar") + esc(a.title) + (a.completed ? ' <span class="chip" style="vertical-align:2px">\u2713 Completed</span>' : '') + '</h3><p style="margin:3px 0;color:var(--muted);font-weight:600">' + esc(a.date) + (a.timeLabel ? ' · ' + esc(a.timeLabel) : '') + (a.location ? ' · ' + esc(a.location) : '') + '</p>' + (a.notes ? '<p style="margin:4px 0">' + esc(a.notes) + '</p>' : '');
+    var hh = '<div class="card" style="margin-bottom:12px"><h3 style="margin:0">' + ic("calendar") + esc(a.title) + (a.completed ? ' <span class="chip" style="vertical-align:2px">\u2713 Completed</span>' : (a.statusLabel ? ' <span class="chip" style="vertical-align:2px">' + esc(a.statusLabel) + '</span>' : '')) + '</h3><p style="margin:3px 0;color:var(--muted);font-weight:600">' + esc(a.date) + (a.timeLabel ? ' · ' + esc(a.timeLabel) : '') + (a.location ? ' · ' + esc(a.location) : '') + '</p>' + (a.notes ? '<p style="margin:4px 0">' + esc(a.notes) + '</p>' : '');
     if (a.photoKeys && a.photoKeys.length){
       hh += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + a.photoKeys.map(function(k){
         var pp = photoByKey(k); if (!pp) return "";
@@ -1685,8 +1707,12 @@ function pageAppointments(){
     }
     return hh + '</div>';
   }
-  var h = band("Appointments", "The road so far — and what's next. Last appointment: Trey's heartbeat was 147 BPM and he weighed 13 oz.") +
-    '<h2>Coming up</h2>' + up.map(row).join("") +
+  var h = band("Appointments", "The road so far — and what's next. December 11 fetal echocardiogram, results so far: Trey's heartbeat was 155 BPM, all four heart chambers are present, and Kameisha's blood pressure was 113/79. His 13 oz weight was from November 13.") +
+    (current.length ? '<h2>Latest appointment — results so far</h2>' + current.map(row).join("") : '') +
+    '<h2>Mom\'s health tracking</h2><div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">' + ic("heart") + 'Kameisha — blood pressure</h3>' +
+    '<p style="margin:0"><b>113/79</b> · Friday, December 11, 2026 · 24w 0d · Fetal echocardiogram</p>' +
+    '<p style="color:var(--muted);margin-bottom:0">Interim appointment reading. The doctor\'s full findings, photos, and other analytics are still to come.</p></div>' +
+    (up.length ? '<h2>Coming up</h2>' + up.map(row).join("") : '') +
     '<div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">Nov 13 anatomy scan — completed \u2713</h3><p style="margin:0">Done at Duly Health and Care — anatomy scan at 20 weeks 0 days: <b>heartbeat 147 BPM</b> · <b>weight 13 oz</b> · <b>sex confirmed — it\'s a boy!</b> Head, face, spine, abdominal wall and growth were measured, and the placenta was checked. All nine Week 20 photos are attached to the appointment in the log below and live in the Baby Book\'s Pregnancy chapter.</p></div>' +
     '<h2>Appointment log</h2>' + past.slice().reverse().map(row).join("") +
     '<div class="card"><h3 style="margin-top:0">Family notes</h3><textarea id="appt-notes" rows="4" placeholder="Notes from the last visit — weight, BP, questions for next time…">' + esc(state.apptNotes) + '</textarea><p style="color:var(--muted);font-size:14px">Kept in this session and included in the JSON backup on the Downloads page.</p></div>';
@@ -2063,8 +2089,8 @@ function safetyResults(q){
 
 function pageProfile(){
   var best = photoByKey("us-20w-3d-face");
-  var info = [["NAME","Jonathan Malick Anderson (\u201CTrey\u201D)"],["SEX","Boy"],["WEIGHT","13 oz"],["PROJECTED BIRTHDATE","April 2, 2027"],["LATEST BPM","147"],["STATUS",'<span class="gdot"></span>Active']];
-  var h = band("Trey's Profile", "The official player card for the smallest Anderson — stats from the Week 20 anatomy scan, November 13, 2026.") +
+  var info = [["NAME","Jonathan Malick Anderson (\u201CTrey\u201D)"],["SEX","Boy"],["WEIGHT","13 oz \u00B7 Nov 13"],["PROJECTED BIRTHDATE","April 2, 2027"],["LATEST BPM","155"],["STATUS",'<span class="gdot"></span>Active']];
+  var h = band("Trey's Profile", "The official player card for the smallest Anderson — latest heartbeat from the December 11, 2026 fetal echocardiogram at 24w 0d; 13 oz remains his November 13 anatomy-scan weight.") +
     '<div class="card"><div class="prohero">' +
     '<figure style="margin:0"><div class="prophoto">' + phImg(best.src, best.caption) + '</div><figcaption style="font-size:13.5px;color:var(--muted);text-align:center;padding-top:8px">His best photo — the 3D face from the Week 20 scan</figcaption></figure>' +
     '<div><p class="proname"><span class="fn">JONATHAN</span><span class="ln">ANDERSON</span></p>' +
@@ -2073,40 +2099,41 @@ function pageProfile(){
     '<p style="color:var(--muted)">Parents: Jon M. Anderson &amp; Kameisha L. Anderson \u00B7 Godparents: Brendan Anderson &amp; Isha Sallah</p></div>' +
     '<div class="pinfo">' + info.map(function(r){ return '<div class="r"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>'; }).join("") + '</div>' +
     '</div>' +
-    '<div class="statstrip"><div class="ss-head">WEEK 20 STATS</div><div class="ss-grid">' +
-    '<div class="ss-cell"><small>BPM</small><b>147</b></div>' +
-    '<div class="ss-cell"><small>WT</small><b>13 oz</b></div>' +
-    '<div class="ss-cell"><small>GA</small><b>20w 0d</b></div>' +
-    '<div class="ss-cell"><small>HEALTH</small><b>5/5</b></div>' +
-    '</div></div></div>';
+    '<div class="statstrip"><div class="ss-head">DEC 11 FETAL ECHO — RESULTS SO FAR</div><div class="ss-grid">' +
+    '<div class="ss-cell"><small>BPM</small><b>155</b></div>' +
+    '<div class="ss-cell"><small>HEART CHAMBERS</small><b>4</b></div>' +
+    '<div class="ss-cell"><small>GA</small><b>24w 0d</b></div>' +
+    '<div class="ss-cell"><small>MOM BP</small><b>113/79</b></div>' +
+    '</div></div>' +
+    '<p style="color:var(--muted);margin:14px 0 0">Interim update only: all four heart chambers are present. The doctor\'s full findings, photos, and other analytics are still to come, so the full report is not complete yet. Last recorded weight: <b>13 oz on November 13</b>.</p></div>';
   var scale = [[0,"Requires medical attention immediately"],[1,"Requires medical attention"],[2,"Probably needs medical attention"],[3,"Average health"],[4,"Healthy"],[5,"Very healthy"]];
-  h += '<h2>' + ic("heart") + 'Health Score</h2><div class="card"><p style="margin-top:0;font-size:19px"><b style="font-family:Marcellus,serif;font-size:27px">5/5</b> \u2014 Very Healthy <span class="gdot"></span></p>' +
+  h += '<h2>' + ic("heart") + 'Health Score</h2><div class="card"><p style="margin-top:0;font-size:19px"><b style="font-family:Marcellus,serif;font-size:27px">5/5</b> \u2014 Very Healthy <span class="gdot"></span></p><p style="color:var(--muted);margin-top:0">Last scored at the November 13 anatomy scan; the December 11 doctor\u2019s full findings are still to come.</p>' +
     scale.map(function(s){
       return '<div class="healthrow' + (s[0]===5 ? ' on' : '') + '"><span class="sc">' + s[0] + '/5</span><span>' + esc(s[1]) + (s[0]===5 ? ' <span class="gdot"></span><b>Trey\u2019s score</b>' : '') + '</span></div>';
     }).join("") + '</div>';
   var scan = [
     ["heart","Heart","Checks the four-chamber view, heart rate/rhythm, and major blood vessels (outflow tracts) to look for congenital heart defects.","4 chambers"],
     ["sparkles","Brain and Head","Measures the head circumference, brain ventricles, cerebellum, and midline structures.",null],
-    ["list","Biparietal Diameter (BPD) & Head Circumference (HC)","Growth measurements from today\u2019s scan.","normal"],
+    ["list","Biparietal Diameter (BPD) & Head Circumference (HC)","Growth measurements from the Week 20 scan.","normal"],
     ["star","Spine","Evaluates the vertebral alignment and the skin covering along the back to check for issues like spina bifida.","spine"],
     ["camera","Face","Looks at the lips and profile to check for facial structures or signs of a cleft lip.",null],
     ["sun","Chest and Lungs","Examines the lungs and the diaphragm (to rule out a diaphragmatic hernia).","no diaphragmatic hernia"],
     ["cross","Abdominal Organs","Checks the stomach (swallowing function), kidneys, bladder, and bowel, as well as the abdominal wall (to rule out defects like gastroschisis or omphalocele).","bowel check"],
-    ["list","Abdominal Circumference (AC)","Growth measurement from today\u2019s scan.","normal"],
+    ["list","Abdominal Circumference (AC)","Growth measurement from the Week 20 scan.","normal"],
     ["baby","Limbs and Extremities","Counts and measures the arms, legs, hands, fingers, feet, and toes.","limbs and extremities"],
-    ["list","Femur Length (FL)","Growth measurement from today\u2019s scan.","normal"],
+    ["list","Femur Length (FL)","Growth measurement from the Week 20 scan.","normal"],
     ["heart","Umbilical Cord","Checks the cord\u2019s blood vessels.","3-vessel check"],
     ["pin","Placenta","Checks the position, size, and shape of the placenta (e.g., checking for placenta previa).","placenta check"],
     ["info","Amniotic Fluid","Measures the volume of fluid surrounding the baby.","all clear"],
     ["info","Cervix & Umbilical Cord","Checks the length of the cervix (sometimes using a transvaginal ultrasound) and inspects the umbilical cord insertion.","all clear"],
     ["baby","Fetal Sex","Many parents choose to find out the baby\u2019s sex during this scan, though you should let the technician know beforehand if you want it to be a surprise.","male"]
   ];
-  h += '<h2>' + ic("check") + '20-Week Anatomy Scan</h2><div class="card"><p style="margin-top:0;color:var(--muted)">The systems checked at today\u2019s scan \u2014 Duly Health and Care MFM, November 13, 2026 \u00B7 GA 20w 0d \u00B7 heartbeat 147 BPM \u00B7 weight 13 oz.</p>' +
+  h += '<h2>' + ic("check") + '20-Week Anatomy Scan</h2><div class="card"><p style="margin-top:0;color:var(--muted)">The systems checked at the Week 20 scan \u2014 Duly Health and Care MFM, November 13, 2026 \u00B7 GA 20w 0d \u00B7 heartbeat then 147 BPM \u00B7 weight 13 oz.</p>' +
     scan.map(function(r){
       return '<div class="scanrow">' + ic(r[0], "big") + '<div style="flex:1;min-width:0"><h3>' + esc(r[1]) + '</h3><p>' + esc(r[2]) + '</p></div>' + (r[3] ? '<span class="scanbadge">\u2713 ' + esc(r[3]) + '</span>' : '') + '</div>';
     }).join("") + '</div>';
   var keys = ["us-20w-profile-1","us-20w-face-closeup","us-20w-profile-2","us-20w-3d-face","us-20w-head","us-20w-spine","us-20w-arm-hand","us-20w-lt-arm-hand","us-20w-boy"];
-  h += '<h2>From today\u2019s scan</h2><div class="pgrid">' + keys.map(function(k){ var pp = photoByKey(k); return pp ? photoCell(pp) : ""; }).join("") + '</div>';
+  h += '<h2>From the Week 20 scan</h2><div class="pgrid">' + keys.map(function(k){ var pp = photoByKey(k); return pp ? photoCell(pp) : ""; }).join("") + '</div>';
   return h + '</div>';
 }
 
@@ -2289,7 +2316,7 @@ function bindPage(page, parts){
       b.addEventListener("click", function(){ downloadPhoto(b.getAttribute("data-dl")); });
     });
     document.getElementById("json-btn").addEventListener("click", function(){
-      var backup = { site:"Baby Anderson — website edition", version:"v1.59", exported:new Date().toISOString(), sessionEdits: state, data: DATA, top500RegistryPicks: TOP500 };
+      var backup = { site:"Baby Anderson — website edition", version:"v1.60", exported:new Date().toISOString(), sessionEdits: state, healthTracking: HEALTH_TRACKING, extraAppointments: EXTRA_APPOINTMENTS, data: DATA, top500RegistryPicks: TOP500 };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}), "baby-anderson-backup.json");
     });
     document.getElementById("planner-btn").addEventListener("click", function(){
@@ -2310,7 +2337,7 @@ function bindPage(page, parts){
           return "<h3>" + esc(cat) + "</h3><ul>" + jmAdded.filter(function(c){ return c.category===cat; }).map(function(it){ return "<li>" + (state.checked["jmreg|" + cat + "|" + it.title] ? "☑ " : "☐ ") + esc(it.title) + "</li>"; }).join("") + "</ul>";
         }).join("");
       }
-      var doc = "<!doctype html><html><head><meta charset='utf-8'><title>Baby Anderson — Planner</title><style>body{font-family:Georgia,serif;margin:40px;color:#17334D}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px 10px;text-align:left}</style></head><body><h1>Baby Anderson — Appointments &amp; Checklists</h1><p>Jonathan Malick Anderson (“Trey”) · Due April 2, 2027 · Last heartbeat 147 BPM</p><table><tr><th>Date</th><th>Appointment</th><th>Where</th><th>Notes</th></tr>" + rows + "</table>" + lists + "</body></html>";
+      var doc = "<!doctype html><html><head><meta charset='utf-8'><title>Baby Anderson — Planner</title><style>body{font-family:Georgia,serif;margin:40px;color:#17334D}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px 10px;text-align:left}</style></head><body><h1>Baby Anderson — Appointments &amp; Checklists</h1><p>Jonathan Malick Anderson (“Trey”) · Due April 2, 2027 · Last heartbeat 155 BPM (December 11 fetal echocardiogram, 24w 0d) · All four heart chambers present · Kameisha's blood pressure 113/79 · November 13 weight 13 oz · Doctor's full findings, photos, and other analytics still to come</p><table><tr><th>Date</th><th>Appointment</th><th>Where</th><th>Notes</th></tr>" + rows + "</table>" + lists + "</body></html>";
       downloadBlob(new Blob([doc], {type:"text/html"}), "baby-anderson-planner.html");
     });
     document.getElementById("zip-btn").addEventListener("click", function(){
