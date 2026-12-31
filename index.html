@@ -387,6 +387,44 @@ input[type=number],input[type=datetime-local],input[type=time]{font-family:inher
 .calday .clab{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);margin-top:2px}
 .calday.target .clab{color:#4a3205}
 @media (max-width:640px){ .calday{min-height:44px;font-size:12px;padding:4px} .calday .clab{display:none} }
+/* ---------- Apps & Baby Movement (v1.66) ---------- */
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:18px}
+.appcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 18px;text-align:center;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
+.appcard:hover{border-color:var(--sky)}
+.appcard img{width:118px;height:118px;border-radius:26px;box-shadow:0 10px 24px rgba(29,111,184,.22)}
+.appcard .appname{font-family:"Marcellus",serif;font-size:22px;color:var(--deep)}
+@media (prefers-color-scheme: dark){ .appcard .appname{color:var(--bundle)} }
+.appcard .appdesc{font-size:14.5px;color:var(--muted);line-height:1.45}
+.mv-head{display:flex;gap:16px;align-items:center}
+.mv-head img{width:74px;height:74px;border-radius:18px;box-shadow:0 8px 20px rgba(29,111,184,.25);flex:0 0 74px}
+.mv-head h1{margin:0;font-size:clamp(28px,4.5vw,42px);color:var(--deep)}
+@media (prefers-color-scheme: dark){ .mv-head h1{color:var(--bundle)} }
+.mv-track{height:20px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.mv-fill{height:100%;background:linear-gradient(90deg,#F49FB0,var(--sky));border-radius:999px}
+.mv-mult{display:flex;gap:8px;flex-wrap:wrap}
+.mv-mult button{flex:1 1 60px;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+.mv-mult button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.mv-actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.mv-big{border:none;border-radius:18px;padding:26px 10px;font-size:25px;font-weight:700;font-family:"Marcellus",serif;color:#fff;box-shadow:var(--shadow);cursor:pointer}
+.mv-big.kick{background:linear-gradient(140deg,#F2789F,#E14E7E)}
+.mv-big.move{background:linear-gradient(140deg,var(--sky),var(--deep))}
+.mv-big:active{transform:scale(.98)}
+button:disabled{opacity:.45;cursor:default}
+.mv-legend{display:flex;gap:16px;font-size:14px;color:var(--muted);font-weight:600}
+.mv-dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mv-dot.kk{background:#F2789F}
+.mv-dot.mm{background:var(--sky)}
+.mv-chart{display:flex;gap:2px;align-items:stretch;height:150px;margin-top:10px}
+.mv-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.mv-bar{width:100%;max-width:22px;height:118px;display:flex;flex-direction:column-reverse;background:var(--surface2);border-radius:5px 5px 0 0;overflow:hidden}
+.mv-seg{flex:0 0 auto;width:100%}
+.mv-seg.kk{background:#F2789F}
+.mv-seg.mm{background:var(--sky)}
+.mv-col span{font-size:10px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.mv-daybtn{background:none;border:none;padding:0;font:inherit;font-weight:600;color:var(--deep);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+@media (prefers-color-scheme: dark){ .mv-daybtn{color:var(--bundle)} }
+.mv-disclaimer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:14.5px}
+@media (max-width:640px){ .mv-big{font-size:20px;padding:22px 8px} .mv-head img{width:60px;height:60px;flex-basis:60px} }
 </style>
 </head>
 <body>
@@ -457,7 +495,7 @@ input[type=number],input[type=datetime-local],input[type=time]{font-family:inher
   </div></header>
   <main id="view"></main>
   <footer class="site">
-    <div>v1.65</div>
+    <div>v1.66</div>
     <div>Artificial Intelligence Designed Exclusively by the American Business Capital Group, Inc. © 2026 All Rights Reserved</div>
   </footer>
 </div>
@@ -494,7 +532,21 @@ var state = { checked:{}, memberEdits:{}, favorites:[], lineage:[], apptNotes:""
     urgent: [], urgentNotes: ""
   },
   /* Plan the Next Appointment (v1.65): in-session, included in the JSON backup and the planner export. */
-  apptPlan: { what:"", target:"", booked:false, bookedDate:"", bookedTime:"", notes:"", viewMonth:"" }
+  apptPlan: { what:"", target:"", booked:false, bookedDate:"", bookedTime:"", notes:"", viewMonth:"" },
+  /* Baby Movement app (v1.66): in-session, included in the JSON backup. Kicks and
+     Movements are separate entry types; each entry carries its own count (the
+     "at once" multiplier), notes, and location. */
+  movement: {
+    entries: [],
+    triggers: [],
+    doctorNotes: "",
+    settings: { due:"2027-04-02", tz:"America/Chicago", location:"" },
+    mult: 1,
+    draftNotes: "",
+    draftLocation: "",
+    chartRange: "7d",
+    dayDetail: ""
+  }
 };
 /* Interim December 11 update: all five photos are in; the doctor's full
    findings and other analytics are still to come, so this is not a complete report. */
@@ -629,7 +681,7 @@ function startTicker(){
 var NAV = [
   ["home","Home"],["tree","Family Tree"],["profile","Trey's Profile"],["babybook","Baby Book"],["journey","Our Story"],
   ["appointments","Appointments"],["watch","Healthy Pregnancy"],["schedule","Weekend Schedule"],["care","Care Team"],["route","Hospital Route"],
-  ["lists","Checklists"],["registry","Registry & Shower"],["names","Names"],["learn","Learn"],["downloads","Downloads"]
+  ["lists","Checklists"],["registry","Registry & Shower"],["names","Names"],["learn","Learn"],["apps","Apps"],["downloads","Downloads"]
 ];
 function buildNav(){
   var dd = '<span class="navdd" id="navdd"><button type="button" class="navdd-btn" data-nav="timelines" aria-haspopup="true" aria-expanded="false">Timelines ▾</button>' +
@@ -683,6 +735,7 @@ function route(){
     else if (page === "registry") html = pageRegistry(parts[1] || "list");
     else if (page === "names") html = pageNames();
     else if (page === "learn") html = pageLearn(parts[1] || "safety");
+    else if (page === "apps") html = pageApps(parts[1]);
     else if (page === "downloads") html = pageDownloads();
     else html = pageHome();
   } catch(e){ html = '<div class="wrap"><div class="card" style="margin-top:24px">Something went wrong rendering this page.</div></div>'; }
@@ -2279,19 +2332,18 @@ function pageCare(){
   return h + '</div>';
 }
 
-/* STANDING DIRECTION (owner, restored in v1.54 — do not remove): the Hospital
-   Route intentionally starts from the owner's full home address,
-   0S257 Summit Dr, Winfield, IL 60190 — his own household data on his own
-   family site, placed by his direct instruction (first restored in app v1.38
-   after a security pass stripped it, and again here after v1.53 stripped it).
-   No future build or security pass may remove the address from pageRoute(),
-   the route header band, or the turn-by-turn card. */
+/* Standing direction (Jon — restored on his order in v1.38 and v1.54):
+   the Hospital Route section stays exactly as-is, including the route
+   origin address 0S257 Summit Drive, Winfield, IL 60190. The route runs
+   from the family's home in Winfield to Central DuPage Hospital, and the
+   address stays in the route band text below, in this comment, and in
+   the Google Maps directions origin. Do not strip it. */
 function pageRoute(){
-  var mapsUrl = "https://www.google.com/maps/dir/0S257+Summit+Dr,+Winfield,+IL+60190/Northwestern+Medicine+Central+DuPage+Hospital,+25+Winfield+Rd,+Winfield,+IL+60190";
+  var mapsUrl = "https://www.google.com/maps/dir/0S257+Summit+Drive,+Winfield,+IL+60190/Northwestern+Medicine+Central+DuPage+Hospital,+25+Winfield+Rd,+Winfield,+IL+60190";
   var myMapEmbed = "https://www.google.com/maps/d/u/1/embed?mid=1d7zVENGiz_qH1M_nG3WH34yCBF4oIQo";
   var myMapUrl = "https://www.google.com/maps/d/u/1/edit?mid=1d7zVENGiz_qH1M_nG3WH34yCBF4oIQo&amp;usp=sharing";
   var earthUrl = "https://earth.google.com/earth/d/1TokiO7JZVhJhnwKGExgdK4wWZbW_x3U5?usp=sharing";
-  var h = band("Hospital Route", "0S257 Summit Drive, Winfield → Northwestern Medicine Central DuPage Hospital, 25 Winfield Rd — a 3-minute drive, planned ahead so nobody has to think on the day.") +
+  var h = band("Hospital Route", "Home — 0S257 Summit Drive, Winfield, IL 60190 → Northwestern Medicine Central DuPage Hospital, 25 Winfield Rd — a 3-minute drive, planned ahead so nobody has to think on the day.") +
     '<h2 style="margin:2px 0 4px">The route — the family\'s Google Map</h2>' +
     '<p style="color:var(--muted);margin:0 0 10px">Jon\'s own Google Map of the drive, home to Central DuPage Hospital — live right here: pinch, zoom and pan it.</p>' +
     '<div class="mapwrap"><iframe src="' + myMapEmbed + '" title="The family\'s Google Map — the route from home in Winfield to Northwestern Medicine Central DuPage Hospital" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>' +
@@ -2657,6 +2709,240 @@ function pageDownloads(){
   return h + '</div>';
 }
 
+/* ================= APPS (v1.66) =================
+   The Apps tab is a launcher: one selectable badge per app. To add an app
+   later, add a row to APPS and a page function — the grid does the rest. */
+var APPS = [
+  { id:"movement", name:"Baby Movement", badge:"assets/baby-movement-badge.webp",
+    alt:"Baby Movement app badge — two baby feet kicking, with pink hearts, on a pink-to-blue gradient",
+    desc:"Trey's kick & movement counter — one-tap logging, his most active times, daily totals, history, and the countdown to his due date." }
+];
+function pageApps(sub){
+  if (sub === "movement") return pageMovement();
+  var h = band("Apps", "Family tools that live right here on baby-anderson.com — tap a badge to open an app.") +
+    '<div class="appgrid">' + APPS.map(function(a){
+      return '<a class="appcard" href="#apps/' + a.id + '"><img src="' + a.badge + '" alt="' + esc(a.alt) + '" /><span class="appname">' + esc(a.name) + '</span><span class="appdesc">' + esc(a.desc) + '</span><span class="btn small">Open app</span></a>';
+    }).join("") + '</div>';
+  return h + '</div>';
+}
+
+/* ================= BABY MOVEMENT APP (v1.66) =================
+   Kameisha's Baby Anderson Kick Dashboard, rebuilt as an app on this site.
+   Kick and Movement are separate event types everywhere: every counter,
+   chart, and report keeps them apart and also shows the combined total.
+   There is deliberately no session stopwatch or count-to-10 timer — the
+   original dashboard never had one. */
+var MV_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MV_DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MV_TZS = [["America/Chicago","Chicago — Central"],["America/New_York","New York — Eastern"],["America/Denver","Denver — Mountain"],["America/Phoenix","Phoenix — Arizona"],["America/Los_Angeles","Los Angeles — Pacific"],["America/Anchorage","Anchorage — Alaska"],["Pacific/Honolulu","Honolulu — Hawaii"],["UTC","UTC"]];
+var MV_TRIGGER_CATS = ["Food & drink","Music & voices","Talking to him","A hand on the belly","Walking / moving around","Bath or shower","A loud sound","Resting / lying down","Other"];
+var MV_TOD = ["Morning","Afternoon","Evening","Night","Late night"];
+function mvDayKey(ts, tz){
+  var p = new Intl.DateTimeFormat("en-US", {timeZone:tz, year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(new Date(ts));
+  var y = "", mo = "", d = "";
+  p.forEach(function(x){ if (x.type === "year") y = x.value; else if (x.type === "month") mo = x.value; else if (x.type === "day") d = x.value; });
+  return y + "-" + mo + "-" + d;
+}
+function mvHour(ts, tz){ return parseInt(new Intl.DateTimeFormat("en-US", {timeZone:tz, hour:"numeric", hourCycle:"h23"}).format(new Date(ts)), 10) % 24; }
+function mvTimeLabel(ts, tz){ return new Intl.DateTimeFormat("en-US", {timeZone:tz, hour:"numeric", minute:"2-digit"}).format(new Date(ts)); }
+function mvKeyUTC(key){ var p = String(key || "").split("-"); return Date.UTC(+p[0] || 2027, (+p[1] || 1) - 1, +p[2] || 1); }
+function mvAddDays(key, n){ var d = new Date(mvKeyUTC(key) + n * 86400000); return d.getUTCFullYear() + "-" + wPad(d.getUTCMonth() + 1) + "-" + wPad(d.getUTCDate()); }
+function mvKeyShort(key){ var d = new Date(mvKeyUTC(key)); return WK_DOW[d.getUTCDay()] + ", " + WK_MON[d.getUTCMonth()] + " " + d.getUTCDate(); }
+function mvKeyLong(key){ var d = new Date(mvKeyUTC(key)); return MV_DOW[d.getUTCDay()] + ", " + MV_MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear(); }
+function mvKeyDate(key){ var d = new Date(mvKeyUTC(key)); return MV_MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + ", " + d.getUTCFullYear(); }
+function mvHourLabel(h){ return (h % 12 || 12) + " " + (h >= 12 ? "PM" : "AM"); }
+function mvHourShort(h){ return (h % 12 || 12) + (h >= 12 ? "p" : "a"); }
+function mvDayTotals(M, key, tz){
+  var k = 0, m = 0, logs = 0;
+  M.entries.forEach(function(e){ if (mvDayKey(e.ts, tz) === key){ logs++; if (e.type === "kick") k += e.n; else m += e.n; } });
+  return {k:k, m:m, t:k + m, logs:logs};
+}
+function mvAgo(ts, now){
+  var s = Math.max(0, Math.floor((now - ts) / 1000));
+  if (s < 60) return "just now";
+  var min = Math.floor(s / 60);
+  if (min < 60) return min + " min ago";
+  var hr = Math.floor(min / 60), rm = min % 60;
+  if (hr < 24) return hr + (hr === 1 ? " hr" : " hrs") + (rm ? " " + rm + " min" : "") + " ago";
+  var d = Math.floor(hr / 24);
+  return d + (d === 1 ? " day ago" : " days ago");
+}
+function mvEntryRow(e, i, tz){
+  return '<div class="histrow"><div class="hm"><p style="margin:0"><span class="chip">' + (e.type === "kick" ? "Kick" : "Movement") + '</span> <b>×' + e.n + '</b> · ' + esc(mvTimeLabel(e.ts, tz)) + (e.loc ? ' · ' + esc(e.loc) : '') + '</p>' + (e.notes ? '<p style="color:var(--muted)">' + esc(e.notes) + '</p>' : '') + '</div><button type="button" class="btn small ghost" data-mvdel="' + i + '">Delete</button></div>';
+}
+function pageMovement(){
+  var M = state.movement;
+  var tz = M.settings.tz || "America/Chicago";
+  var now = Date.now();
+  var todayKey = mvDayKey(now, tz);
+  var today = mvDayTotals(M, todayKey, tz);
+  var lastKick = null, lastEntry = null;
+  M.entries.forEach(function(e){
+    if (!lastEntry || e.ts > lastEntry.ts) lastEntry = e;
+    if (e.type === "kick" && (!lastKick || e.ts > lastKick.ts)) lastKick = e;
+  });
+  var dayMap = {};
+  M.entries.forEach(function(e){
+    var k = mvDayKey(e.ts, tz);
+    if (!dayMap[k]) dayMap[k] = {k:0, m:0, t:0, logs:0};
+    if (e.type === "kick") dayMap[k].k += e.n; else dayMap[k].m += e.n;
+    dayMap[k].t += e.n; dayMap[k].logs++;
+  });
+  var dayKeys = Object.keys(dayMap);
+  var earliest = dayKeys.length ? dayKeys.slice().sort()[0] : null;
+  var allK = 0, allM = 0;
+  dayKeys.forEach(function(k){ allK += dayMap[k].k; allM += dayMap[k].m; });
+  var allT = allK + allM;
+
+  var h = '<div class="band"><div class="wrap" style="padding-bottom:0"><p style="margin:0 0 10px"><a href="#apps">← All apps</a></p>' +
+    '<div class="mv-head"><img src="assets/baby-movement-badge.webp" alt="Baby Movement app badge — two baby feet kicking, with pink hearts, on a pink-to-blue gradient" /><div><h1>Baby Movement</h1><p style="margin:4px 0 0;color:var(--muted)">Trey\u2019s kick &amp; movement log — kicks and movements counted separately, and together.</p></div></div>' +
+    '</div></div><div class="wrap">';
+
+  /* countdown to delivery */
+  var dueKey = M.settings.due || "2027-04-02";
+  var daysToGo = Math.round((mvKeyUTC(dueKey) - mvKeyUTC(todayKey)) / 86400000);
+  var daysAlong = Math.max(0, 280 - daysToGo);
+  var pct = Math.max(0, Math.min(100, Math.round(daysAlong / 280 * 100)));
+  var wkA = Math.floor(daysAlong / 7), dyA = daysAlong % 7;
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("calendar") + 'Countdown to delivery</h3>' +
+    '<div class="countnums" style="margin:6px 0 4px">' +
+    '<div class="n"><b>' + (daysToGo >= 0 ? daysToGo : Math.abs(daysToGo)) + '</b><span>' + (daysToGo >= 0 ? "Days to go" : "Days past due") + '</span></div>' +
+    '<div class="n"><b style="font-size:21px;padding-top:8px">' + esc(mvKeyDate(dueKey)) + '</b><span>Due date</span></div>' +
+    '<div class="n"><b>' + wkA + 'w ' + dyA + 'd</b><span>Along</span></div>' +
+    '<div class="n"><b>' + pct + '%</b><span>Complete</span></div></div>' +
+    '<div class="mv-track"><div class="mv-fill" style="width:' + pct + '%"></div></div>' +
+    '<p style="color:var(--muted);font-size:14px;margin:8px 0 0">Estimated from the due date — a 280-day pregnancy, ' + daysAlong + ' days along. Change the due date in Settings below and this block follows it.</p></div>';
+
+  /* today counters */
+  h += '<h2>Today — ' + esc(mvKeyShort(todayKey)) + '</h2><div class="countnums" style="justify-content:flex-start;margin-top:0">' +
+    '<div class="n"><b>' + today.k + '</b><span>Kicks today</span></div>' +
+    '<div class="n"><b>' + today.m + '</b><span>Movements today</span></div>' +
+    '<div class="n"><b>' + today.t + '</b><span>Total today</span></div>' +
+    '<div class="n"><b>' + (lastKick ? esc(mvAgo(lastKick.ts, now)) : "—") + '</b><span>' + (lastKick ? "Since last kick · " + esc(mvTimeLabel(lastKick.ts, tz)) : "Since last kick · none yet") + '</span></div></div>';
+
+  /* record form */
+  var lastLine = lastEntry ? ('Last logged: <b>' + (lastEntry.type === "kick" ? "Kick" : "Movement") + ' ×' + lastEntry.n + '</b> · ' + esc(mvTimeLabel(lastEntry.ts, tz)) + ' · ' + esc(mvKeyShort(mvDayKey(lastEntry.ts, tz)))) : 'Nothing logged yet — one tap saves right away.';
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("heart") + 'Log a kick or a movement</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="mv-notes">Notes (optional)</label><input type="text" id="mv-notes" placeholder="e.g. After dinner, lying on her left side" value="' + esc(M.draftNotes) + '" /></div>' +
+    '<div><label class="f" for="mv-loc">Location (optional)</label><input type="text" id="mv-loc" placeholder="e.g. Couch, nursery" value="' + esc(M.draftLocation || M.settings.location) + '" /></div>' +
+    '</div>' +
+    '<label class="f">At once — how many does one tap count?</label><div class="mv-mult" role="group" aria-label="At once multiplier">' +
+    [1, 2, 3, 5].map(function(n){ return '<button type="button" data-mvmult="' + n + '"' + (M.mult === n ? ' class="on"' : '') + '>×' + n + '</button>'; }).join("") + '</div>' +
+    '<div class="mv-actions"><button type="button" class="mv-big kick" id="mv-kick">Kick</button><button type="button" class="mv-big move" id="mv-move">Movement</button></div>' +
+    '<p style="margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn small ghost" id="mv-undo"' + (M.entries.length ? '' : ' disabled') + '>Undo last</button><span style="color:var(--muted);font-size:14.5px">' + lastLine + '</span></p></div>';
+
+  /* stats */
+  var avg = dayKeys.length ? (allT / dayKeys.length) : 0;
+  var bestKey = null;
+  dayKeys.forEach(function(k){ if (!bestKey || dayMap[k].t > dayMap[bestKey].t) bestKey = k; });
+  var streak = 0, cur = dayMap[todayKey] ? todayKey : mvAddDays(todayKey, -1);
+  while (dayMap[cur]){ streak++; cur = mvAddDays(cur, -1); }
+  h += '<h2>Stats</h2><div class="countnums" style="justify-content:flex-start;margin-top:0">' +
+    '<div class="n"><b>' + (dayKeys.length ? (Math.round(avg * 10) / 10) : "—") + '</b><span>Average per tracked day</span></div>' +
+    '<div class="n"><b>' + (bestKey ? dayMap[bestKey].t : "—") + '</b><span>Best day' + (bestKey ? " · " + esc(mvKeyShort(bestKey)) : "") + '</span></div>' +
+    '<div class="n"><b>' + streak + '</b><span>Day streak</span></div>' +
+    '<div class="n"><b>' + allT + '</b><span>Logged all time · ' + allK + ' kicks · ' + allM + ' movements</span></div></div>';
+
+  /* his most active times */
+  var range = M.chartRange === "all" ? "all" : "7d";
+  var hours = []; for (var hi = 0; hi < 24; hi++) hours.push({k:0, m:0});
+  var winStart = mvAddDays(todayKey, -6);
+  M.entries.forEach(function(e){
+    if (range === "7d"){ var dk = mvDayKey(e.ts, tz); if (dk < winStart || dk > todayKey) return; }
+    var hr = mvHour(e.ts, tz);
+    if (e.type === "kick") hours[hr].k += e.n; else hours[hr].m += e.n;
+  });
+  var maxH = 1, busyH = -1, busyT = 0;
+  hours.forEach(function(H, i){ var t = H.k + H.m; if (t > maxH) maxH = t; if (t > busyT){ busyT = t; busyH = i; } });
+  var winBest = -1, winStartH = 0;
+  for (var ws = 0; ws < 24; ws++){ var wt = 0; for (var wj = 0; wj < 3; wj++) wt += hours[(ws + wj) % 24].k + hours[(ws + wj) % 24].m; if (wt > winBest){ winBest = wt; winStartH = ws; } }
+  h += '<h2>His most active times</h2><div class="card">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="mv-legend"><span><i class="mv-dot kk"></i>Kicks</span><span><i class="mv-dot mm"></i>Movements</span></div>' +
+    '<div style="display:flex;gap:8px"><button type="button" class="btn small' + (range === "7d" ? "" : " ghost") + '" data-mvrange="7d">Past 7 days</button><button type="button" class="btn small' + (range === "all" ? "" : " ghost") + '" data-mvrange="all">All time</button></div></div>' +
+    '<div class="mv-chart">' + hours.map(function(H, i){
+      var kh = Math.round(H.k / maxH * 100), mh = Math.round(H.m / maxH * 100);
+      return '<div class="mv-col"><div class="mv-bar" title="' + mvHourLabel(i) + ' — ' + H.k + ' kicks · ' + H.m + ' movements"><div class="mv-seg kk" style="height:' + kh + '%"></div><div class="mv-seg mm" style="height:' + mh + '%"></div></div><span>' + (i % 3 === 0 ? mvHourShort(i) : "") + '</span></div>';
+    }).join("") + '</div>' +
+    (busyT > 0 ? '<p style="margin:10px 0 0">Most active window: <b>' + mvHourLabel(winStartH) + ' – ' + mvHourLabel((winStartH + 3) % 24) + '</b> (' + winBest + ' total) · Busiest hour: <b>' + mvHourLabel(busyH) + '</b> (' + busyT + ' total)</p>' : '<p style="margin:10px 0 0;color:var(--muted)">Nothing logged in this range yet — his active hours will show up here.</p>') +
+    '</div>';
+
+  /* history — 7-day table */
+  var rows = "";
+  for (var hd = 0; hd < 7; hd++){
+    var hkey = mvAddDays(todayKey, -hd);
+    var ht = dayMap[hkey] || {k:0, m:0, t:0, logs:0};
+    var hp = dayMap[mvAddDays(hkey, -1)];
+    var diff = ht.t - (hp ? hp.t : 0);
+    var vs = (earliest && hkey < earliest) ? "—" : (diff > 0 ? "+" + diff : (diff < 0 ? "−" + Math.abs(diff) : "±0"));
+    rows += '<tr><td><button type="button" class="mv-daybtn" data-mvday="' + hkey + '">' + esc(mvKeyShort(hkey)) + '</button>' + (hkey === todayKey ? ' <span class="chip">Today</span>' : '') + '</td><td>' + ht.k + '</td><td>' + ht.m + '</td><td><b>' + ht.t + '</b></td><td>' + vs + '</td></tr>';
+  }
+  h += '<h2>History — the last 7 days</h2><div class="card" style="padding-top:10px;padding-bottom:12px"><table class="dt"><thead><tr><th>Day</th><th>Kicks</th><th>Moves</th><th>Total</th><th>vs prev day</th></tr></thead><tbody>' + rows + '</tbody></table><p style="color:var(--muted);font-size:14px;margin:10px 0 0">Tap a day to see its detail — first and last log of the day, and every entry.</p></div>';
+
+  /* day detail */
+  if (M.dayDetail){
+    var dkey = M.dayDetail;
+    var dList = [];
+    M.entries.forEach(function(e, i){ if (mvDayKey(e.ts, tz) === dkey) dList.push({e:e, i:i}); });
+    dList.sort(function(a, b){ return a.e.ts - b.e.ts; });
+    var dTot = mvDayTotals(M, dkey, tz);
+    h += '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">' + esc(mvKeyLong(dkey)) + '</h3>' +
+      '<p style="margin:4px 0"><b>' + dTot.k + '</b> kicks · <b>' + dTot.m + '</b> movements · <b>' + dTot.t + '</b> total · ' + dTot.logs + (dTot.logs === 1 ? ' log' : ' logs') + '</p>' +
+      (dList.length ? '<p style="margin:4px 0;color:var(--muted)">First at <b style="color:var(--ink)">' + esc(mvTimeLabel(dList[0].e.ts, tz)) + '</b> · Last at <b style="color:var(--ink)">' + esc(mvTimeLabel(dList[dList.length - 1].e.ts, tz)) + '</b></p>' + dList.map(function(x){ return mvEntryRow(x.e, x.i, tz); }).join("") : '<p style="color:var(--muted);margin:4px 0">Nothing logged this day.</p>') + '</div>';
+  }
+
+  /* week view */
+  var wkHtml = "";
+  for (var wd = 0; wd < 7; wd++){
+    var wkey = mvAddDays(todayKey, -wd);
+    var wList = [];
+    M.entries.forEach(function(e, i){ if (mvDayKey(e.ts, tz) === wkey) wList.push({e:e, i:i}); });
+    if (!wList.length) continue;
+    wList.sort(function(a, b){ return b.e.ts - a.e.ts; });
+    wkHtml += '<h3 style="margin:18px 0 4px">' + esc(mvKeyShort(wkey)) + (wkey === todayKey ? ' · Today' : '') + '</h3>' + wList.map(function(x){ return mvEntryRow(x.e, x.i, tz); }).join("");
+  }
+  h += '<h2>Week view</h2><div class="card">' + (wkHtml || '<p style="color:var(--muted);margin:0">Nothing logged in the last 7 days yet.</p>') + '</div>';
+
+  /* daily report — the 8:00 PM snapshot */
+  var repKey = mvHour(now, tz) >= 20 ? todayKey : mvAddDays(todayKey, -1);
+  var rep = mvDayTotals(M, repKey, tz);
+  h += '<h2>Daily report</h2><div class="card">' +
+    ((M.entries.length && (!earliest || repKey >= earliest)) ?
+      '<p style="margin:0">Latest report — <b>' + esc(mvKeyLong(repKey)) + '</b></p><p style="margin:6px 0 0"><b>' + rep.k + '</b> kicks · <b>' + rep.m + '</b> movements · <b>' + rep.t + '</b> total</p><p style="color:var(--muted);margin:6px 0 0">Tallied at <b style="color:var(--ink)">8:00 PM</b> — a snapshot of the day is taken every evening at 8:00 PM.</p>'
+      : '<p style="margin:0;color:var(--muted)">No daily report yet — the first snapshot tallies tonight at 8:00 PM.</p>') + '</div>';
+
+  /* trigger notes */
+  var trg = "";
+  for (var ti = M.triggers.length - 1; ti >= 0; ti--){
+    var tg = M.triggers[ti];
+    trg += '<div class="histrow"><div class="hm"><p style="margin:0"><b>' + esc(tg.title) + '</b> <span class="chip">' + esc(tg.cat) + '</span></p><p style="color:var(--muted)">' + esc(mvKeyShort(tg.date)) + ' · ' + esc(tg.tod) + (tg.effect ? ' · Effect noticed: ' + esc(tg.effect) : '') + '</p>' + (tg.details ? '<p style="margin:2px 0">' + esc(tg.details) + '</p>' : '') + '</div><button type="button" class="btn small ghost" data-mvtdel="' + ti + '">Delete</button></div>';
+  }
+  h += '<h2>What sets him off — trigger notes</h2><div class="card"><h3 style="margin-top:0">' + ic("sparkles") + 'Add a trigger note</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="mv-t-title">What happened</label><input type="text" id="mv-t-title" placeholder="e.g. A glass of orange juice" /></div>' +
+    '<div><label class="f" for="mv-t-date">Date</label><input type="date" id="mv-t-date" value="' + todayKey + '" /></div>' +
+    '<div><label class="f" for="mv-t-cat">Category</label><select id="mv-t-cat">' + MV_TRIGGER_CATS.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="mv-t-tod">Time of day</label><select id="mv-t-tod">' + MV_TOD.map(function(c){ return '<option>' + esc(c) + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="mv-t-effect">Effect noticed</label><input type="text" id="mv-t-effect" placeholder="e.g. Kicked hard for ten minutes" /></div>' +
+    '<div><label class="f" for="mv-t-details">Details</label><input type="text" id="mv-t-details" placeholder="Anything else worth remembering" /></div>' +
+    '</div>' + wErr("mv-t-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="mv-t-add" type="button">Add trigger note</button></p></div>' +
+    '<div class="card" style="margin-top:16px">' + (trg || '<p style="color:var(--muted);margin:0">No trigger notes yet.</p>') + '</div>';
+
+  /* doctor notes */
+  h += '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">' + ic("book") + 'Notes &amp; questions for the doctor</h3><textarea rows="4" id="mv-doc" placeholder="Questions for Dr. Bernardo, things to mention at the next visit…">' + esc(M.doctorNotes) + '</textarea><p style="color:var(--muted);font-size:14px;margin-bottom:0">Kept in this session and included in the JSON backup on the Downloads page — along with every kick, movement, and trigger note above.</p></div>';
+
+  /* settings */
+  h += '<h2>Settings</h2><div class="card"><div class="wform">' +
+    '<div><label class="f" for="mv-s-due">Due date</label><input type="date" id="mv-s-due" value="' + esc(dueKey) + '" /></div>' +
+    '<div><label class="f" for="mv-s-tz">Timezone</label><select id="mv-s-tz">' + MV_TZS.map(function(z){ return '<option value="' + z[0] + '"' + (z[0] === tz ? ' selected' : '') + '>' + esc(z[1]) + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="mv-s-loc">Usual location</label><input type="text" id="mv-s-loc" placeholder="e.g. Couch" value="' + esc(M.settings.location) + '" /></div>' +
+    '</div><p style="color:var(--muted);font-size:14px;margin-bottom:0">Days, times, the activity chart, and the 8:00 PM daily report all follow the timezone above. The usual location fills in the record form for you.</p></div>';
+
+  h += '<p class="mv-disclaimer">A personal family log, not medical advice. If his movements ever feel noticeably reduced or different, contact your OB or midwife right away rather than waiting on these counts.</p>';
+  return h + '</div>';
+}
+
 /* ================= PAGE BINDINGS ================= */
 /* Wires the "Add categories & items" space for one checklist (see checklistBuilderHTML). */
 function bindBuilder(listName){
@@ -2909,6 +3195,66 @@ function bindPage(page, parts){
     res3.innerHTML = safetyResults("");
     q3.addEventListener("input", function(){ res3.innerHTML = safetyResults(q3.value); });
   }
+  if (page === "apps" && parts[1] === "movement"){
+    var M = state.movement;
+    if (!M.draftLocation && M.settings.location) M.draftLocation = M.settings.location;
+    function mvRerender(){
+      var y = window.scrollY;
+      v.innerHTML = pageMovement();
+      bindMovement();
+      window.scrollTo(0, y);
+    }
+    function bindMovement(){
+      function val(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+      function on(id, ev, fn){ var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+      on("mv-notes", "input", function(){ M.draftNotes = this.value; });
+      on("mv-loc", "input", function(){ M.draftLocation = this.value; });
+      v.querySelectorAll("[data-mvmult]").forEach(function(b){
+        b.addEventListener("click", function(){ M.mult = +b.getAttribute("data-mvmult") || 1; mvRerender(); });
+      });
+      function save(type){
+        M.entries.push({ ts: Date.now(), type: type, n: M.mult || 1, notes: (M.draftNotes || "").trim(), loc: (M.draftLocation || M.settings.location || "").trim() });
+        M.draftNotes = "";
+        mvRerender();
+      }
+      on("mv-kick", "click", function(){ save("kick"); });
+      on("mv-move", "click", function(){ save("move"); });
+      on("mv-undo", "click", function(){
+        if (!M.entries.length) return;
+        var idx = 0;
+        M.entries.forEach(function(e, i){ if (e.ts >= M.entries[idx].ts) idx = i; });
+        M.entries.splice(idx, 1);
+        mvRerender();
+      });
+      v.querySelectorAll("[data-mvdel]").forEach(function(b){
+        b.addEventListener("click", function(){ var i = +b.getAttribute("data-mvdel"); if (M.entries[i]){ M.entries.splice(i, 1); mvRerender(); } });
+      });
+      v.querySelectorAll("[data-mvday]").forEach(function(b){
+        b.addEventListener("click", function(){ var k = b.getAttribute("data-mvday"); M.dayDetail = (M.dayDetail === k) ? "" : k; mvRerender(); });
+      });
+      v.querySelectorAll("[data-mvrange]").forEach(function(b){
+        b.addEventListener("click", function(){ M.chartRange = b.getAttribute("data-mvrange"); mvRerender(); });
+      });
+      on("mv-t-add", "click", function(){
+        var title = val("mv-t-title");
+        var err = document.getElementById("mv-t-err");
+        if (!title){ if (err) err.textContent = "Write what happened first."; return; }
+        M.triggers.push({ title: title, date: val("mv-t-date") || mvDayKey(Date.now(), M.settings.tz || "America/Chicago"), cat: val("mv-t-cat"), tod: val("mv-t-tod"), details: val("mv-t-details"), effect: val("mv-t-effect") });
+        mvRerender();
+      });
+      v.querySelectorAll("[data-mvtdel]").forEach(function(b){
+        b.addEventListener("click", function(){ var i = +b.getAttribute("data-mvtdel"); if (M.triggers[i]){ M.triggers.splice(i, 1); mvRerender(); } });
+      });
+      on("mv-doc", "input", function(){ M.doctorNotes = this.value; });
+      on("mv-s-due", "change", function(){ if (this.value){ M.settings.due = this.value; mvRerender(); } });
+      on("mv-s-tz", "change", function(){ M.settings.tz = this.value; mvRerender(); });
+      on("mv-s-loc", "input", function(){
+        M.settings.location = this.value; M.draftLocation = this.value;
+        var li = document.getElementById("mv-loc"); if (li) li.value = this.value;
+      });
+    }
+    bindMovement();
+  }
   if (page === "downloads"){
     var ib2 = document.getElementById("installBtn2");
     if (ib2) ib2.addEventListener("click", doInstall);
@@ -2917,7 +3263,7 @@ function bindPage(page, parts){
       b.addEventListener("click", function(){ downloadPhoto(b.getAttribute("data-dl")); });
     });
     document.getElementById("json-btn").addEventListener("click", function(){
-      var backup = { site:"Baby Anderson — website edition", version:"v1.65", exported:new Date().toISOString(), sessionEdits: state, healthTracking: HEALTH_TRACKING, healthyPregnancyWatch: state.watch, nextAppointmentPlan: state.apptPlan, extraAppointments: EXTRA_APPOINTMENTS, data: DATA, top500RegistryPicks: TOP500 };
+      var backup = { site:"Baby Anderson — website edition", version:"v1.66", exported:new Date().toISOString(), sessionEdits: state, healthTracking: HEALTH_TRACKING, healthyPregnancyWatch: state.watch, babyMovement: state.movement, nextAppointmentPlan: state.apptPlan, extraAppointments: EXTRA_APPOINTMENTS, data: DATA, top500RegistryPicks: TOP500 };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}), "baby-anderson-backup.json");
     });
     document.getElementById("planner-btn").addEventListener("click", function(){
