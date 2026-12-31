@@ -347,6 +347,46 @@ h2 .ic,h3 .ic{width:21px;height:21px}
 .builder .bflex{flex:1 1 200px;min-width:0}
 .builder .bbtn{flex:0 0 auto;padding-bottom:1px}
 @media (max-width:640px){ .checkwrap .btn{padding:6px 10px;font-size:13px} }
+/* ---------- Healthy Pregnancy — Things to Watch (v1.65) ---------- */
+input[type=number],input[type=datetime-local],input[type=time]{font-family:inherit;font-size:15.5px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+.wform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 14px}
+.chklist{display:grid;gap:8px;margin:6px 0 4px}
+.chkopt{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15.5px;cursor:pointer}
+.chkopt input{width:19px;height:19px;flex:0 0 19px;margin:2px 0 0;accent-color:var(--deep)}
+.guide{border-radius:14px;padding:16px 18px;border:1.5px solid var(--line);margin:0 0 16px;background:var(--surface2)}
+.guide h3{margin:0 0 4px;font-size:19px}
+.guide p{margin:4px 0}
+.guide.ok{background:#EAF7EE;border-color:#9BD3A8}
+.guide.watch{background:#FFF6DE;border-color:#EBD28A}
+.guide.alert{background:#FDECEA;border-color:#D64541}
+@media (prefers-color-scheme: dark){ .guide.ok{background:#12351D;border-color:#2FA84F} .guide.watch{background:#3A2E08;border-color:#6B5510} .guide.alert{background:#3A1210;border-color:#D64541} }
+.guide .carenums{margin-top:8px;font-weight:600;font-size:15px}
+.histrow{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.histrow:last-child{border-bottom:none}
+.histrow .hm{flex:1;min-width:0}
+.histrow p{margin:2px 0}
+.flagchip{display:inline-block;background:#FDECEA;color:#B3261E;border:1px solid #D64541;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;vertical-align:2px;margin-left:6px}
+@media (prefers-color-scheme: dark){ .flagchip{background:#3A1210;color:#FFB4AB} }
+.okchip{display:inline-block;background:#EAF7EE;color:#177245;border:1px solid #9BD3A8;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;vertical-align:2px;margin-left:6px}
+@media (prefers-color-scheme: dark){ .okchip{background:#12351D;color:#8FE0A6;border-color:#2FA84F} }
+.refrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.refrow:last-child{border-bottom:none}
+.refrow .rr{color:var(--deep);font-weight:700;white-space:nowrap}
+@media (prefers-color-scheme: dark){ .refrow .rr{color:var(--gold)} }
+/* ---------- Plan the Next Appointment calendar ---------- */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.calhead h3{margin:0}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.calgrid .cdow{text-align:center;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;padding:2px 0}
+.calday{min-height:54px;border:1px solid var(--line);border-radius:10px;padding:5px 6px;font-size:13.5px;background:var(--surface)}
+.calday .dn{font-weight:700}
+.calday.dim{opacity:.38}
+.calday.today{border-color:var(--sky);box-shadow:inset 0 0 0 1.5px var(--sky)}
+.calday.target{background:var(--gold);border-color:var(--gold);color:#4a3205}
+.calday .cdot{display:block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-top:3px}
+.calday .clab{display:block;font-size:10.5px;line-height:1.25;color:var(--muted);margin-top:2px}
+.calday.target .clab{color:#4a3205}
+@media (max-width:640px){ .calday{min-height:44px;font-size:12px;padding:4px} .calday .clab{display:none} }
 </style>
 </head>
 <body>
@@ -417,7 +457,7 @@ h2 .ic,h3 .ic{width:21px;height:21px}
   </div></header>
   <main id="view"></main>
   <footer class="site">
-    <div>v1.64</div>
+    <div>v1.65</div>
     <div>Artificial Intelligence Designed Exclusively by the American Business Capital Group, Inc. © 2026 All Rights Reserved</div>
   </footer>
 </div>
@@ -439,16 +479,38 @@ var PAYLOAD_B64 = "lMffuqZVco8lxpIa2IWfzTRdDrFrg/5/qg8e5C+Cu31IOhBcz1qWWk4VTkYix
 var KEY = null, DATA = null;
 var blobCache = {};   // filename -> object URL
 var blobRaw = {};     // filename -> {blob, mime}
-var state = { checked:{}, memberEdits:{}, favorites:[], lineage:[], apptNotes:"", addedItems:[], addedCategories:[], weekends:[] };
+var state = { checked:{}, memberEdits:{}, favorites:[], lineage:[], apptNotes:"", addedItems:[], addedCategories:[], weekends:[],
+  /* Healthy Pregnancy — Things to Watch (v1.65): in-session trackers, included in the JSON backup and the planner export. */
+  watch: {
+    bp: [ {dt:"2026-12-30T16:30", sys:121, dia:80, protein:"Not tested", symptoms:[], notes:"OB appointment today"} ],
+    bpNotes: "",
+    gdStatus: "Not yet screened", gdScreen: [], gdGlucose: [], gdNotes: "",
+    preterm: [], pretermNotes: "",
+    placentaStatus: "No known issues", placenta: [], placentaNotes: "",
+    clots: [], clotsNotes: "",
+    labs: [], gbsStatus: "Not done", utiStatus: "None", anemiaNotes: "",
+    itch: [], bile: [], cholNotes: "",
+    movement: [], movementNotes: "",
+    urgent: [], urgentNotes: ""
+  },
+  /* Plan the Next Appointment (v1.65): in-session, included in the JSON backup and the planner export. */
+  apptPlan: { what:"", target:"", booked:false, bookedDate:"", bookedTime:"", notes:"", viewMonth:"" }
+};
 /* Interim December 11 update: all five photos are in; the doctor's full
    findings and other analytics are still to come, so this is not a complete report. */
 var WEEK24_PHOTO_KEYS = ["us-24w-echo-093755","us-24w-echo-095513","us-24w-echo-095544","us-24w-echo-095624","us-24w-echo-095644"];
 var HEALTH_TRACKING = {
-  latestHeartbeat: {bpm:155, date:"December 11, 2026", gestationalAge:"24w 0d", appointment:"Fetal echocardiogram"},
+  latestHeartbeat: {bpm:144, date:"December 30, 2026", gestationalAge:"26w 5d", appointment:"OBGYN appointment"},
+  heartbeatHistory: [
+    {bpm:144, date:"December 30, 2026", gestationalAge:"26w 5d", appointment:"OBGYN appointment"},
+    {bpm:155, date:"December 11, 2026", gestationalAge:"24w 0d", appointment:"Fetal echocardiogram"},
+    {bpm:147, date:"November 13, 2026", gestationalAge:"20w 0d", appointment:"20-week anatomy scan"}
+  ],
   lastRecordedWeight: {value:"13 oz", date:"November 13, 2026", gestationalAge:"20w 0d", appointment:"20-week anatomy scan"},
   mom: {
     name:"Kameisha L. Anderson",
     bloodPressureReadings: [
+      {date:"December 30, 2026", gestationalAge:"26w 5d", systolic:121, diastolic:80, display:"121/80", appointment:"OBGYN appointment"},
       {date:"December 11, 2026", gestationalAge:"24w 0d", systolic:113, diastolic:79, display:"113/79", appointment:"Fetal echocardiogram"}
     ]
   },
@@ -560,13 +622,13 @@ function startTicker(){
   var g = gaInfo();
   document.getElementById("ticker").innerHTML =
     "Trey is <b>" + g.wk + " weeks, " + g.dy + " days</b> along · " + g.tri +
-    " · <b>" + g.left + " days</b> to go (" + g.mLeft + " mo, " + g.wLeft + " wk, " + g.dLeft + " d) · Due <b>April 2, 2027</b> · Last heartbeat <b>155 BPM</b> (Dec 11) · Nov 13 weight <b>13 oz</b>";
+    " · <b>" + g.left + " days</b> to go (" + g.mLeft + " mo, " + g.wLeft + " wk, " + g.dLeft + " d) · Due <b>April 2, 2027</b> · Last heartbeat <b>144 BPM</b> (Dec 30) · Nov 13 weight <b>13 oz</b>";
 }
 
 /* ---------- nav & routing ---------- */
 var NAV = [
   ["home","Home"],["tree","Family Tree"],["profile","Trey's Profile"],["babybook","Baby Book"],["journey","Our Story"],
-  ["appointments","Appointments"],["schedule","Weekend Schedule"],["care","Care Team"],["route","Hospital Route"],
+  ["appointments","Appointments"],["watch","Healthy Pregnancy"],["schedule","Weekend Schedule"],["care","Care Team"],["route","Hospital Route"],
   ["lists","Checklists"],["registry","Registry & Shower"],["names","Names"],["learn","Learn"],["downloads","Downloads"]
 ];
 function buildNav(){
@@ -612,7 +674,8 @@ function route(){
     else if (page === "babybook") html = pageBabyBook(parts[1] || "pregnancy");
     else if (page === "journey") html = pageJourney();
     else if (page === "timelines") html = pageTimeline(parts[1] || "couple");
-    else if (page === "appointments") html = pageAppointments();
+    else if (page === "appointments") html = pageAppointments(parts[1]);
+    else if (page === "watch") html = pageWatch(parts[1] || "bp");
     else if (page === "schedule") html = pageSchedule();
     else if (page === "care") html = pageCare();
     else if (page === "route") html = pageRoute();
@@ -1692,14 +1755,18 @@ function pageTimeline(which){
 
 /* Added on the site itself (the encrypted data file is sealed): appointments announced after it was built. */
 var EXTRA_APPOINTMENTS = [
-  {kind:"current", statusLabel:"Results so far", title:"Fetal echocardiogram", date:"Friday, December 11, 2026 \u00B7 24w 0d", notes:"Interim results: Trey\u2019s heartbeat was 155 BPM, all four heart chambers are present, and Kameisha\u2019s blood pressure was 113/79. All five photos are in; the doctor\u2019s full findings and other analytics are still to come \u2014 the full report is not complete yet. Trey\u2019s last recorded weight remains 13 oz from November 13.", photoKeys:WEEK24_PHOTO_KEYS}
+  {kind:"current", statusLabel:"Results so far", title:"Fetal echocardiogram", date:"Friday, December 11, 2026 \u00B7 24w 0d", notes:"Interim results: Trey\u2019s heartbeat was 155 BPM, all four heart chambers are present, and Kameisha\u2019s blood pressure was 113/79. All five photos are in; the doctor\u2019s full findings and other analytics are still to come \u2014 the full report is not complete yet. Trey\u2019s last recorded weight remains 13 oz from November 13.", photoKeys:WEEK24_PHOTO_KEYS},
+  {kind:"past", completed:true, title:"OBGYN appointment — Dr. Bernadette Bernardo", date:"Wednesday, December 30, 2026 · 26w 5d", timeLabel:"4:30 PM", location:"Duly Health and Care, Naperville", notes:"Completed — results: Kameisha’s blood pressure was 121/80 and Trey’s heartbeat was 144 BPM."},
+  {kind:"upcoming", title:"Blood draw & gestational diabetes test", date:"Saturday, January 2, 2027", timeLabel:"10:00 AM", location:"Duly Health and Care, Wheaton (150 E. Willow Ave, Ste 200)", notes:"Glucose screening (gestational diabetes test) with a blood draw."}
 ];
 function allAppointments(){ return (DATA ? DATA.appointments : []).concat(EXTRA_APPOINTMENTS); }
 
-function pageAppointments(){
+function pageAppointments(sub){
+  if (sub === "plan") return pageApptPlan();
   var past = allAppointments().filter(function(a){ return a.kind==="past"; });
   var current = allAppointments().filter(function(a){ return a.kind==="current"; });
-  var up = allAppointments().filter(function(a){ return a.kind==="upcoming"; });
+  /* The December 30, 2026 OBGYN visit is complete now — its completed entry in EXTRA_APPOINTMENTS supersedes any still-upcoming copy in the sealed data file. */
+  var up = allAppointments().filter(function(a){ return a.kind==="upcoming" && String(a.date||"").indexOf("December 30, 2026") < 0; });
   function row(a){
     var hh = '<div class="card" style="margin-bottom:12px"><h3 style="margin:0">' + ic("calendar") + esc(a.title) + (a.completed ? ' <span class="chip" style="vertical-align:2px">\u2713 Completed</span>' : (a.statusLabel ? ' <span class="chip" style="vertical-align:2px">' + esc(a.statusLabel) + '</span>' : '')) + '</h3><p style="margin:3px 0;color:var(--muted);font-weight:600">' + esc(a.date) + (a.timeLabel ? ' · ' + esc(a.timeLabel) : '') + (a.location ? ' · ' + esc(a.location) : '') + '</p>' + (a.notes ? '<p style="margin:4px 0">' + esc(a.notes) + '</p>' : '');
     if (a.photoKeys && a.photoKeys.length){
@@ -1710,11 +1777,13 @@ function pageAppointments(){
     }
     return hh + '</div>';
   }
-  var h = band("Appointments", "The road so far — and what's next. December 11 fetal echocardiogram, results so far: Trey's heartbeat was 155 BPM, all four heart chambers are present, and Kameisha's blood pressure was 113/79. His 13 oz weight was from November 13.") +
+  var h = band("Appointments", "The road so far — and what's next. December 30 OBGYN appointment, completed: Kameisha's blood pressure was 121/80 and Trey's heartbeat was 144 BPM. Next up: blood draw & gestational diabetes test, Saturday, January 2, 10:00 AM in Wheaton. December 11 fetal echocardiogram, results so far: heartbeat 155 BPM, all four heart chambers present, BP 113/79. His 13 oz weight was from November 13.") +
+    '<div class="tabs"><a href="#appointments" class="on">Appointments</a><a href="#appointments/plan">Plan the Next Appointment</a></div>' +
     (current.length ? '<h2>Latest appointment — results so far</h2>' + current.map(row).join("") : '') +
     '<h2>Mom\'s health tracking</h2><div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">' + ic("heart") + 'Kameisha — blood pressure</h3>' +
-    '<p style="margin:0"><b>113/79</b> · Friday, December 11, 2026 · 24w 0d · Fetal echocardiogram</p>' +
-    '<p style="color:var(--muted);margin-bottom:0">Interim appointment reading. All five photos are in; the doctor\'s full findings and other analytics are still to come.</p></div>' +
+    '<p style="margin:0"><b>121/80</b> · Wednesday, December 30, 2026 · 26w 5d · OBGYN appointment</p>' +
+    '<p style="margin:4px 0 0">Previous: <b>113/79</b> · Friday, December 11, 2026 · 24w 0d · Fetal echocardiogram</p>' +
+    '<p style="color:var(--muted);margin-bottom:0">Track every reading — and what to do about it — in <a href="#watch/bp">Healthy Pregnancy — Things to Watch</a>.</p></div>' +
     (up.length ? '<h2>Coming up</h2>' + up.map(row).join("") : '') +
     '<div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">Nov 13 anatomy scan — completed \u2713</h3><p style="margin:0">Done at Duly Health and Care — anatomy scan at 20 weeks 0 days: <b>heartbeat 147 BPM</b> · <b>weight 13 oz</b> · <b>sex confirmed — it\'s a boy!</b> Head, face, spine, abdominal wall and growth were measured, and the placenta was checked. All nine Week 20 photos are attached to the appointment in the log below and live in the Baby Book\'s Pregnancy chapter.</p></div>' +
     '<h2>Appointment log</h2>' + past.slice().reverse().map(row).join("") +
@@ -1722,6 +1791,430 @@ function pageAppointments(){
   return h + '</div>';
 }
 
+/* ================= HEALTHY PREGNANCY — THINGS TO WATCH (v1.65) ================= */
+var WATCH_TABS = [["bp","Blood Pressure & Preeclampsia"],["diabetes","Gestational Diabetes"],["preterm","Preterm Labor & Leaking Fluid"],["placenta","Placenta Watch"],["clots","Blood Clots (DVT / PE)"],["anemia","Anemia & Infections"],["cholestasis","Cholestasis (ICP)"],["movement","Baby’s Movement"],["urgent","Urgent Warning Signs"]];
+var CARE_NUMS = '<p class="carenums">' + 'Duly scheduling: <a href="tel:+16309803366">(630) 980-3366</a> · Central DuPage Hospital: <a href="tel:+16309331600">630-933-1600</a></p>';
+function wPad(n){ return (n < 10 ? "0" : "") + n; }
+function wNowLocal(){ var d = new Date(); return d.getFullYear() + "-" + wPad(d.getMonth()+1) + "-" + wPad(d.getDate()) + "T" + wPad(d.getHours()) + ":" + wPad(d.getMinutes()); }
+function wTodayISO(){ var d = new Date(); return d.getFullYear() + "-" + wPad(d.getMonth()+1) + "-" + wPad(d.getDate()); }
+function wFmtDT(s){
+  if (!s) return "";
+  var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);
+  if (!m) return esc(s);
+  var out = WK_MON[+m[2]-1] + " " + (+m[3]) + ", " + m[1];
+  if (m[4] !== undefined){ var hh = +m[4], ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12; out += " · " + hh + ":" + m[5] + " " + ap; }
+  return out;
+}
+function wFmtTime(t){
+  var m = String(t||"").match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return esc(t||"");
+  var hh = +m[1], ap = hh >= 12 ? "PM" : "AM"; hh = hh % 12 || 12;
+  return hh + ":" + m[2] + " " + ap;
+}
+function guideBox(level, title, body){
+  return '<div class="guide ' + level + '"><h3>' + title + '</h3>' + body + CARE_NUMS + '</div>';
+}
+function wHist(items, key, render){
+  if (!items || !items.length) return '<p style="color:var(--muted);margin:0">Nothing logged yet.</p>';
+  var out = "";
+  for (var i = items.length - 1; i >= 0; i--){
+    out += '<div class="histrow"><div class="hm">' + render(items[i]) + '</div><button type="button" class="btn small ghost" data-wdel="' + key + '|' + i + '">Delete</button></div>';
+  }
+  return out;
+}
+function wNotes(key, val, label){
+  return '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">' + ic("book") + esc(label || "Notes") + '</h3><textarea rows="3" data-wnote="' + key + '" placeholder="Anything to remember for the care team…">' + esc(val || "") + '</textarea><p style="color:var(--muted);font-size:14px;margin-bottom:0">Kept in this session and included in the JSON backup and the printable planner on the Downloads page.</p></div>';
+}
+function wStatusCard(label, key, val, options){
+  return '<div class="card" style="margin-bottom:16px"><label class="f" for="ws-' + key + '" style="margin-top:0">' + esc(label) + '</label><select id="ws-' + key + '" data-wstatus="' + key + '">' +
+    options.map(function(o){ return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>';
+}
+function wErr(id){ return '<p id="' + id + '" role="alert" style="color:#B3261E;font-weight:600;min-height:1.2em;margin:8px 0 0"></p>'; }
+
+/* ---------- Sub-tab 1: Blood Pressure & Preeclampsia ---------- */
+var BP_SYMPTOMS = ["Severe headache","Vision changes","Upper-right belly pain","Sudden swelling of face or hands","Shortness of breath"];
+var BP_PROTEIN = ["Not tested","Negative","Trace","1+","2+","3+"];
+var BP_REF = [
+  ["Non-Hypertensive (Normal for Pregnancy)","Below 140 mmHg","Below 90 mmHg","Standard pregnancy range; general adult guidelines flag 120–139 / 80–89 as elevated or Stage 1, which doctors monitor closely."],
+  ["Gestational Hypertension","140–159 mmHg","90–109 mmHg","New high blood pressure after 20 weeks, on two readings at least 4 hours apart, without protein in the urine or organ strain."],
+  ["Preeclampsia (Without Severe Features)","140–159 mmHg","90–109 mmHg","High blood pressure after 20 weeks (two readings ≥ 4 hours apart) plus protein in the urine."],
+  ["Preeclampsia With Severe Features","160 mmHg or higher","110 mmHg or higher","Severe-range blood pressure (confirmed within minutes rather than waiting 4 hours), or BP ≥ 140/90 paired with severe symptoms or organ lab changes."],
+  ["Hypertensive Emergency / Refractory Crisis","160 mmHg or higher (persistent)","110 mmHg or higher (persistent)","Stays at or above 160/110 for 15+ minutes; requires immediate treatment and triggers immediate delivery evaluation if it does not respond to treatment."]
+];
+function bpClassify(e){
+  var sys = +e.sys, dia = +e.dia;
+  var sev = (e.symptoms || []).length > 0;
+  var proteinUp = ["Trace","1+","2+","3+"].indexOf(e.protein) >= 0;
+  if (sys >= 160 || dia >= 110){
+    return {cat:"Severe range", level:"alert", action:"Recheck in 15 minutes. If it is still 160/110 or higher, go to Labor & Delivery or the ER now, or call 911 — do not wait."};
+  }
+  if (sys >= 140 || dia >= 90){
+    if (proteinUp || sev) return {cat:"Preeclampsia range", level:"alert", action:"Possible preeclampsia range — call the OB team now / be seen today."};
+    return {cat:"Gestational Hypertension range", level:"watch", action:"Gestational hypertension range — rest, recheck (readings used for diagnosis are at least 4 hours apart), and call the OB team today."};
+  }
+  var elevated = (sys >= 120 || dia >= 80);
+  var band = elevated ? "In the elevated band that adult guidelines flag as Stage 1 — normal pregnancy range, but monitor closely and mention it at the next visit." : "Right where you want it — keep up routine tracking.";
+  if (sev) return {cat:"Non-Hypertensive (normal for pregnancy)", level:"watch", action:"Call the care team today — severe symptoms matter even when the numbers are in range. " + band};
+  return {cat:"Non-Hypertensive (normal for pregnancy)", level:(elevated ? "watch" : "ok"), action:band};
+}
+function watchBP(W){
+  var latest = W.bp[W.bp.length - 1];
+  var h;
+  if (latest){
+    var c = bpClassify(latest);
+    h = guideBox(c.level, ic("heart") + "Latest reading: " + latest.sys + "/" + latest.dia + " — " + esc(c.cat),
+      '<p style="color:var(--muted);font-weight:600">' + wFmtDT(latest.dt) + ' · Protein in urine: ' + esc(latest.protein || "Not tested") + ((latest.symptoms || []).length ? ' · Symptoms: ' + esc(latest.symptoms.join(", ")) : ' · No severe symptoms') + '</p>' +
+      '<p><b>What to do:</b> ' + esc(c.action) + '</p>' + (latest.notes ? '<p style="color:var(--muted)">Note: ' + esc(latest.notes) + '</p>' : ''));
+  } else {
+    h = guideBox("ok", ic("heart") + "No readings logged yet", '<p>Add a reading below and this box will show the category it falls in and the action to take.</p>');
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("heart") + 'Log a blood pressure reading</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="bp-dt">Date &amp; time</label><input type="datetime-local" id="bp-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="bp-sys">Systolic (top number)</label><input type="number" id="bp-sys" inputmode="numeric" placeholder="e.g. 121" /></div>' +
+    '<div><label class="f" for="bp-dia">Diastolic (bottom number)</label><input type="number" id="bp-dia" inputmode="numeric" placeholder="e.g. 80" /></div>' +
+    '<div><label class="f" for="bp-protein">Protein in urine</label><select id="bp-protein">' + BP_PROTEIN.map(function(o){ return '<option>' + o + '</option>'; }).join("") + '</select></div>' +
+    '</div>' +
+    '<label class="f">Symptoms right now</label><div class="chklist">' +
+    BP_SYMPTOMS.map(function(s){ return '<label class="chkopt"><input type="checkbox" class="w-bpsym" value="' + esc(s) + '" /> <span>' + esc(s) + '</span></label>'; }).join("") +
+    '</div>' +
+    '<label class="f" for="bp-notes">Notes</label><input type="text" id="bp-notes" placeholder="e.g. Taken at home after resting 5 minutes" />' +
+    wErr("bp-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="bp-add" type="button">Add reading</button></p></div>' +
+    '<h2>Reading history</h2><div class="card">' + wHist(W.bp, "bp", function(e){
+      var cc = bpClassify(e);
+      return '<p style="margin:0"><b>' + e.sys + '/' + e.dia + '</b> <span class="chip">' + esc(cc.cat) + '</span></p>' +
+        '<p style="color:var(--muted);margin:2px 0">' + wFmtDT(e.dt) + ' · Protein: ' + esc(e.protein || "Not tested") + ((e.symptoms || []).length ? ' · Symptoms: ' + esc(e.symptoms.join(", ")) : ' · No severe symptoms') + '</p>' +
+        (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '') +
+        '<p style="margin:2px 0;font-size:14.5px"><b>Action:</b> ' + esc(cc.action) + '</p>';
+    }) + '</div>' +
+    '<h2>Reference — pregnancy blood pressure &amp; preeclampsia categories</h2><div class="card">' +
+    BP_REF.map(function(r){ return '<div class="refrow"><b>' + esc(r[0]) + '</b><br><span class="rr">Systolic ' + esc(r[1]) + ' · Diastolic ' + esc(r[2]) + '</span><br><span style="color:var(--muted)">' + esc(r[3]) + '</span></div>'; }).join("") + '</div>' +
+    wNotes("bpNotes", W.bpNotes, "Blood pressure notes");
+  return h;
+}
+
+/* ---------- Sub-tab 2: Gestational Diabetes ---------- */
+var GD_STATUS = ["Not yet screened","Screened — normal","Diagnosed — diet managed","Diagnosed — on medication"];
+var GD_SCREEN_TYPES = ["1-hour glucose challenge","3-hour glucose tolerance","Fasting glucose","A1C"];
+var GD_TYPES = ["Fasting","1 hour after meal","2 hours after meal"];
+var GD_TARGETS = {"Fasting":95, "1 hour after meal":140, "2 hours after meal":120};
+function gdAbove(e){ var t = GD_TARGETS[e.type]; return t != null && +e.value >= t; }
+function watchDiabetes(W){
+  var latest = W.gdGlucose[W.gdGlucose.length - 1];
+  var body = '<p>Common targets — fasting <b>under 95</b> mg/dL · 1 hour after a meal <b>under 140</b> mg/dL · 2 hours after a meal <b>under 120</b> mg/dL. These are common targets; follow Dr. Bernardo’s numbers if different.</p>';
+  if (latest) body += '<p>Latest check: <b>' + esc(latest.value) + ' mg/dL</b> (' + esc(latest.type) + ', ' + wFmtDT(latest.dt) + ') — ' + (gdAbove(latest) ? '<b>above the common target</b> for that check — worth mentioning to the care team.' : 'within the common target for that check.') + '</p>';
+  var h = wStatusCard("Gestational diabetes status", "gdStatus", W.gdStatus, GD_STATUS) +
+    guideBox(latest && gdAbove(latest) ? "watch" : "ok", ic("flask") + "Where things stand — " + esc(W.gdStatus), body);
+  if (W.gdStatus === "Not yet screened") h += '<div class="notice" style="margin-bottom:16px"><b>Glucose screening scheduled</b> — Saturday, January 2, 2027, 10:00 AM, Duly Wheaton (with blood draw).</div>';
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("flask") + 'Log a screening test</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="gd-sdate">Date</label><input type="date" id="gd-sdate" value="' + wTodayISO() + '" /></div>' +
+    '<div><label class="f" for="gd-stype">Test type</label><select id="gd-stype">' + GD_SCREEN_TYPES.map(function(o){ return '<option>' + o + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="gd-sresult">Result</label><input type="text" id="gd-sresult" placeholder="e.g. 128 mg/dL — passed" /></div>' +
+    '</div>' + wErr("gd-serr") +
+    '<p style="margin-bottom:0"><button class="btn small" id="gd-sadd" type="button">Add screening result</button></p></div>' +
+    '<h2>Screening history</h2><div class="card">' + wHist(W.gdScreen, "gdScreen", function(e){
+      return '<p style="margin:0"><b>' + esc(e.type) + '</b> · ' + wFmtDT(e.date) + '</p>' + (e.result ? '<p style="margin:2px 0">Result: ' + esc(e.result) + '</p>' : '');
+    }) + '</div>' +
+    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">' + ic("flask") + 'Log a glucose reading</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="gd-gdt">Date &amp; time</label><input type="datetime-local" id="gd-gdt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="gd-gtype">Reading type</label><select id="gd-gtype">' + GD_TYPES.map(function(o){ return '<option>' + o + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="gd-gval">Value (mg/dL)</label><input type="number" id="gd-gval" inputmode="numeric" placeholder="e.g. 92" /></div>' +
+    '<div><label class="f" for="gd-gnotes">Notes</label><input type="text" id="gd-gnotes" placeholder="e.g. After breakfast" /></div>' +
+    '</div>' + wErr("gd-gerr") +
+    '<p style="margin-bottom:0"><button class="btn small" id="gd-gadd" type="button">Add glucose reading</button></p></div>' +
+    '<h2>Glucose history</h2><div class="card">' + wHist(W.gdGlucose, "gdGlucose", function(e){
+      return '<p style="margin:0"><b>' + esc(e.value) + ' mg/dL</b> · ' + esc(e.type) + (gdAbove(e) ? '<span class="flagchip">Above target</span>' : '<span class="okchip">In target</span>') + '</p>' +
+        '<p style="color:var(--muted);margin:2px 0">' + wFmtDT(e.dt) + '</p>' + (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("gdNotes", W.gdNotes, "Gestational diabetes notes");
+  return h;
+}
+
+/* ---------- Sub-tab 3: Preterm Labor & Leaking Fluid ---------- */
+function pretermFlag(e){ return (+e.contractions >= 5) || (e.fluid && e.fluid !== "None"); }
+function watchPreterm(W){
+  var latest = W.preterm[W.preterm.length - 1];
+  var h;
+  if (latest && pretermFlag(latest)){
+    h = guideBox("alert", ic("alert") + "Call the OB team now or go in to be checked",
+      '<p>Latest entry (' + wFmtDT(latest.dt) + '): <b>' + esc(latest.contractions || "0") + ' contractions in the last hour</b> · fluid leaking: <b>' + esc(latest.fluid) + '</b>. More than 4–6 contractions in an hour that do not stop with rest and hydration, any leaking fluid, or any bleeding means it is time to call or go in.</p>');
+  } else {
+    h = guideBox("ok", ic("info") + "What to watch for", '<p>More than <b>4–6 contractions in an hour</b> that do not stop with rest and hydration, <b>any leaking fluid</b> (a trickle or a gush), or <b>any bleeding</b> → call the OB team now or go in to be checked. Log anything you notice below and this box updates.</p>');
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("clock") + 'Log an episode</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="pt-dt">Date &amp; time</label><input type="datetime-local" id="pt-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="pt-num">Contractions in the last hour</label><input type="number" id="pt-num" inputmode="numeric" placeholder="0" /></div>' +
+    '<div><label class="f" for="pt-fluid">Fluid leaking</label><select id="pt-fluid"><option>None</option><option>Trickle</option><option>Gush</option></select></div>' +
+    '<div><label class="f" for="pt-press">Pelvic pressure</label><select id="pt-press"><option>No</option><option>Yes</option></select></div>' +
+    '</div>' +
+    '<label class="f" for="pt-notes">Notes</label><input type="text" id="pt-notes" placeholder="e.g. Stopped after water and lying on left side" />' +
+    wErr("pt-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="pt-add" type="button">Add entry</button></p></div>' +
+    '<h2>Episode history</h2><div class="card">' + wHist(W.preterm, "preterm", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b>' + (pretermFlag(e) ? '<span class="flagchip">Call now</span>' : '') + '</p>' +
+        '<p style="color:var(--muted);margin:2px 0">Contractions in the last hour: ' + esc(e.contractions || "0") + ' · Fluid: ' + esc(e.fluid) + ' · Pelvic pressure: ' + esc(e.pressure) + '</p>' +
+        (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("pretermNotes", W.pretermNotes, "Preterm labor notes");
+  return h;
+}
+
+/* ---------- Sub-tab 4: Placenta Watch ---------- */
+var PLACENTA_STATUS = ["No known issues","Placenta previa — monitoring","Placental abruption concern","Resolved"];
+function placentaFlag(e){ return e.amount === "Heavy" || (e.pain === "Yes" && e.amount !== "Spotting"); }
+function watchPlacenta(W){
+  var latest = W.placenta[W.placenta.length - 1];
+  var h = wStatusCard("Placenta status", "placentaStatus", W.placentaStatus, PLACENTA_STATUS);
+  if (latest && placentaFlag(latest)){
+    h += guideBox("alert", ic("alert") + "ER or 911 now", '<p>Latest entry (' + wFmtDT(latest.dt) + '): <b>' + esc(latest.amount) + ' bleeding</b>' + (latest.pain === "Yes" ? ' with abdominal pain' : '') + '. Heavy bleeding or bleeding with severe abdominal pain can be a sign of placental abruption — go to the ER or call 911 now.</p>');
+  } else if (latest && latest.amount !== "Spotting"){
+    h += guideBox("watch", ic("info") + "Call the OB team today", '<p>Latest entry (' + wFmtDT(latest.dt) + '): <b>' + esc(latest.amount) + ' bleeding</b>. Any bleeding in pregnancy is worth a call the same day — and heavy bleeding or severe abdominal pain means the ER or 911.</p>');
+  } else if (latest){
+    h += guideBox("watch", ic("info") + "Mention it at the next visit — sooner if it happens again", '<p>Latest entry (' + wFmtDT(latest.dt) + '): spotting, no pain. Note it, keep watching, and call the same day if bleeding gets heavier or pain starts.</p>');
+  } else {
+    h += guideBox("ok", ic("info") + "What this watch is for", '<p>Placenta previa (the placenta covers the cervix) and placental abruption (the placenta separates early from the uterine wall) can restrict oxygen to the baby and cause heavy bleeding. Log any bleeding below — heavy bleeding or severe abdominal pain means the ER or 911, right away.</p>');
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("pin") + 'Log bleeding</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="pl-dt">Date &amp; time</label><input type="datetime-local" id="pl-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="pl-amt">Amount</label><select id="pl-amt"><option>Spotting</option><option>Light</option><option>Moderate</option><option>Heavy</option></select></div>' +
+    '<div><label class="f" for="pl-pain">Abdominal pain</label><select id="pl-pain"><option>No</option><option>Yes</option></select></div>' +
+    '<div><label class="f" for="pl-notes">Notes</label><input type="text" id="pl-notes" placeholder="e.g. After a long walk" /></div>' +
+    '</div>' + wErr("pl-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="pl-add" type="button">Add entry</button></p></div>' +
+    '<h2>Bleeding history</h2><div class="card">' + wHist(W.placenta, "placenta", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b> · ' + esc(e.amount) + (placentaFlag(e) ? '<span class="flagchip">ER / 911</span>' : '') + '</p>' +
+        '<p style="color:var(--muted);margin:2px 0">Abdominal pain: ' + esc(e.pain) + '</p>' + (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("placentaNotes", W.placentaNotes, "Placenta notes");
+  return h;
+}
+/* ---------- Sub-tab 5: Blood Clots (DVT / PE) ---------- */
+var CLOT_SIGNS = ["One-sided leg or arm swelling","Redness","Warmth","Calf or thigh pain","Chest pain","Trouble breathing","Fast or racing heartbeat"];
+function watchClots(W){
+  var latest = W.clots[W.clots.length - 1];
+  var h;
+  if (latest && latest.signs.length){
+    h = guideBox("alert", ic("alert") + "Get evaluated urgently", '<p><b>These can be signs of a blood clot — get evaluated urgently: call the OB team now or go to the ER.</b></p><p>Noted at the last check-in (' + wFmtDT(latest.dt) + '): ' + esc(latest.signs.join(", ")) + '.</p>');
+  } else {
+    h = guideBox("ok", ic("info") + "Why this check-in exists", '<p>Pregnancy makes blood more prone to clotting, raising the risk of deep vein thrombosis (DVT) in the legs and of clots traveling to the lungs (pulmonary embolism). Check anything that applies, then log the check-in — if anything is checked, this box will say to get evaluated urgently.</p>' + (latest ? '<p>Last check-in (' + wFmtDT(latest.dt) + '): no signs noted.</p>' : ''));
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("check") + 'Clot check-in</h3>' +
+    '<label class="f" for="cl-dt">Date &amp; time</label><input type="datetime-local" id="cl-dt" value="' + wNowLocal() + '" />' +
+    '<label class="f">Signs right now</label><div class="chklist">' +
+    CLOT_SIGNS.map(function(s){ return '<label class="chkopt"><input type="checkbox" class="w-clotsign" value="' + esc(s) + '" /> <span>' + esc(s) + '</span></label>'; }).join("") +
+    '</div>' + wErr("cl-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="cl-add" type="button">Log check-in</button></p></div>' +
+    '<h2>Check-in history</h2><div class="card">' + wHist(W.clots, "clots", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b>' + (e.signs.length ? '<span class="flagchip">Signs noted</span>' : '<span class="okchip">No signs</span>') + '</p>' +
+        (e.signs.length ? '<p style="margin:2px 0">' + esc(e.signs.join(", ")) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("clotsNotes", W.clotsNotes, "Blood clot notes");
+  return h;
+}
+
+/* ---------- Sub-tab 6: Anemia & Infections ---------- */
+var LAB_TESTS = ["Hemoglobin","Hematocrit","Iron–Ferritin","UTI culture","Group B Strep","Other"];
+var GBS_STATUS = ["Not done","Scheduled","Negative","Positive"];
+var UTI_STATUS = ["None","Being treated","Cleared"];
+function watchAnemia(W){
+  var body = '<p>Low iron can cause severe fatigue and affect oxygen delivery. Untreated urinary tract infections (UTIs) can trigger preterm labor. Group B Strep is screened around 36 weeks.</p>';
+  if (W.utiStatus === "Being treated") body += '<p>UTI status: <b>being treated</b> — finish the full course and mention it at the next visit.</p>';
+  if (W.gbsStatus === "Positive") body += '<p>Group B Strep: <b>positive</b> — make sure the hospital team knows on delivery day.</p>';
+  var h = '<div class="card" style="margin-bottom:16px"><div class="wform">' +
+    '<div><label class="f" for="ws-gbsStatus" style="margin-top:0">Group B Strep screen</label><select id="ws-gbsStatus" data-wstatus="gbsStatus">' + GBS_STATUS.map(function(o){ return '<option' + (o === W.gbsStatus ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="ws-utiStatus" style="margin-top:0">UTI status</label><select id="ws-utiStatus" data-wstatus="utiStatus">' + UTI_STATUS.map(function(o){ return '<option' + (o === W.utiStatus ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join("") + '</select></div>' +
+    '</div></div>' +
+    guideBox("ok", ic("flask") + "Anemia &amp; infections — the basics", body) +
+    '<div class="card"><h3 style="margin-top:0">' + ic("flask") + 'Log a lab result</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="an-date">Date</label><input type="date" id="an-date" value="' + wTodayISO() + '" /></div>' +
+    '<div><label class="f" for="an-test">Test</label><select id="an-test">' + LAB_TESTS.map(function(o){ return '<option>' + o + '</option>'; }).join("") + '</select></div>' +
+    '<div><label class="f" for="an-result">Result</label><input type="text" id="an-result" placeholder="e.g. Hemoglobin 11.2" /></div>' +
+    '<div><label class="f" for="an-notes">Notes</label><input type="text" id="an-notes" placeholder="Optional" /></div>' +
+    '</div>' + wErr("an-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="an-add" type="button">Add lab result</button></p></div>' +
+    '<h2>Lab history</h2><div class="card">' + wHist(W.labs, "labs", function(e){
+      return '<p style="margin:0"><b>' + esc(e.test) + '</b> · ' + wFmtDT(e.date) + '</p>' + (e.result ? '<p style="margin:2px 0">Result: ' + esc(e.result) + '</p>' : '') + (e.notes ? '<p style="margin:2px 0;color:var(--muted)">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("anemiaNotes", W.anemiaNotes, "Anemia &amp; infection notes");
+  return h;
+}
+
+/* ---------- Sub-tab 7: Cholestasis (ICP) ---------- */
+function itchFlag(e){ return (e.palms === "Yes" && e.rash === "No") || (+e.severity >= 7); }
+function watchCholestasis(W){
+  var latest = W.itch[W.itch.length - 1];
+  var h;
+  if (latest && itchFlag(latest)){
+    h = guideBox("alert", ic("alert") + "Call the OB team promptly", '<p>Intense itching — especially on the palms of the hands and soles of the feet without a rash — can be cholestasis of pregnancy (ICP), a liver condition that needs close monitoring. <b>Call the OB team promptly for bile-acid testing and close monitoring.</b></p><p>Latest entry (' + wFmtDT(latest.dt) + '): severity ' + esc(latest.severity) + '/10 · palms &amp; soles: ' + esc(latest.palms) + ' · rash: ' + esc(latest.rash) + '.</p>');
+  } else {
+    h = guideBox("ok", ic("info") + "What to watch for", '<p>Cholestasis of pregnancy (ICP) is a liver condition that causes intense itching — especially on the palms of the hands and soles of the feet, without a rash. Log itching below; if it is intense, or on the palms and soles without a rash, this box will say to call the OB team promptly for bile-acid testing.</p>');
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("sparkles") + 'Log itching</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="ch-dt">Date &amp; time</label><input type="datetime-local" id="ch-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="ch-sev">Itching severity (0–10)</label><input type="number" id="ch-sev" min="0" max="10" inputmode="numeric" placeholder="0" /></div>' +
+    '<div><label class="f" for="ch-palms">Palms of hands &amp; soles of feet</label><select id="ch-palms"><option>No</option><option>Yes</option></select></div>' +
+    '<div><label class="f" for="ch-rash">Rash</label><select id="ch-rash"><option>No</option><option>Yes</option></select></div>' +
+    '</div>' +
+    '<label class="f" for="ch-notes">Notes</label><input type="text" id="ch-notes" placeholder="e.g. Worse at night" />' +
+    wErr("ch-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="ch-add" type="button">Add itch entry</button></p></div>' +
+    '<h2>Itch history</h2><div class="card">' + wHist(W.itch, "itch", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b> · severity ' + esc(e.severity) + '/10' + (itchFlag(e) ? '<span class="flagchip">Call promptly</span>' : '') + '</p>' +
+        '<p style="color:var(--muted);margin:2px 0">Palms &amp; soles: ' + esc(e.palms) + ' · Rash: ' + esc(e.rash) + '</p>' + (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    '<div class="card" style="margin-top:16px"><h3 style="margin-top:0">' + ic("flask") + 'Log a bile-acid result</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="ch-bdate">Date</label><input type="date" id="ch-bdate" value="' + wTodayISO() + '" /></div>' +
+    '<div><label class="f" for="ch-bval">Bile acids (µmol/L)</label><input type="number" id="ch-bval" inputmode="decimal" placeholder="e.g. 8" /></div>' +
+    '</div>' + wErr("ch-berr") +
+    '<p style="margin-bottom:0"><button class="btn small" id="ch-badd" type="button">Add bile-acid result</button></p></div>' +
+    '<h2>Bile-acid results</h2><div class="card">' + wHist(W.bile, "bile", function(e){
+      return '<p style="margin:0"><b>' + esc(e.value) + ' µmol/L</b> · ' + wFmtDT(e.date) + '</p>';
+    }) + '</div>' +
+    wNotes("cholNotes", W.cholNotes, "Cholestasis notes");
+  return h;
+}
+
+/* ---------- Sub-tab 8: Baby’s Movement ---------- */
+function moveFlag(e){ return e.pattern === "Less than usual" || (e.minutes !== "" && e.minutes != null && +e.minutes > 120); }
+function watchMovement(W){
+  var latest = W.movement[W.movement.length - 1];
+  var h;
+  if (latest && moveFlag(latest)){
+    h = guideBox("alert", ic("alert") + "Call the care team right away", '<p>Noticeably fewer kicks, rolls, or jabs than Trey’s usual pattern — <b>call the care team right away</b>. Latest entry (' + wFmtDT(latest.dt) + '): pattern marked <b>less than usual</b>' + (latest.minutes ? ', ' + esc(latest.minutes) + ' minutes to feel 10 movements' : '') + '.</p>');
+  } else {
+    h = guideBox("ok", ic("heart") + "Learning Trey’s pattern", '<p>Babies settle into a sleep–wake rhythm around 27–28 weeks. Note how long it takes to feel 10 movements during an active window, and log the pattern here — if movements are ever noticeably fewer than Trey’s usual, call the care team right away.</p>' + (latest ? '<p>Latest entry (' + wFmtDT(latest.dt) + '): pattern usual' + (latest.minutes ? ' · ' + esc(latest.minutes) + ' minutes to 10 movements' : '') + (latest.count ? ' · ' + esc(latest.count) + ' movements in 2 hours' : '') + '.</p>' : ''));
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("heart") + 'Log a movement check</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="mv-dt">Date &amp; time</label><input type="datetime-local" id="mv-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="mv-min">Minutes to feel 10 movements</label><input type="number" id="mv-min" inputmode="numeric" placeholder="e.g. 25" /></div>' +
+    '<div><label class="f" for="mv-cnt">Movements counted in 2 hours</label><input type="number" id="mv-cnt" inputmode="numeric" placeholder="Optional" /></div>' +
+    '<div><label class="f" for="mv-pat">Pattern</label><select id="mv-pat"><option>Usual</option><option>Less than usual</option></select></div>' +
+    '</div>' +
+    '<label class="f" for="mv-notes">Notes</label><input type="text" id="mv-notes" placeholder="e.g. After dinner, his busy time" />' +
+    wErr("mv-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="mv-add" type="button">Add entry</button></p></div>' +
+    '<h2>Movement history</h2><div class="card">' + wHist(W.movement, "movement", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b> · Pattern: ' + esc(e.pattern) + (moveFlag(e) ? '<span class="flagchip">Call right away</span>' : '') + '</p>' +
+        '<p style="color:var(--muted);margin:2px 0">' + (e.minutes ? 'Minutes to 10 movements: ' + esc(e.minutes) : 'Minutes to 10 movements: —') + (e.count ? ' · Movements in 2 hours: ' + esc(e.count) : '') + '</p>' +
+        (e.notes ? '<p style="margin:2px 0">' + esc(e.notes) + '</p>' : '');
+    }) + '</div>' +
+    wNotes("movementNotes", W.movementNotes, "Movement notes");
+  return h;
+}
+
+/* ---------- Sub-tab 9: Urgent Warning Signs (CDC Hear Her) ---------- */
+var URGENT_SIGNS = ["Change in baby’s movement","Vaginal bleeding or fluid loss","One-sided leg or arm swelling, redness, or pain","Trouble breathing, chest pain, or racing heart","Fever of 100.4°F or higher","Severe dizziness, fainting, or overwhelming fatigue","Severe nausea or vomiting that keeps fluids down","Overwhelming sadness, anxiety, or thoughts of harming herself or the baby"];
+var URGENT_MH = "Overwhelming sadness, anxiety, or thoughts of harming herself or the baby";
+function urgentFlag(e){ return (e.signs || []).length > 0 || (e.temp !== "" && e.temp != null && +e.temp >= 100.4); }
+function watchUrgent(W){
+  var latest = W.urgent[W.urgent.length - 1];
+  var h;
+  if (latest && urgentFlag(latest)){
+    var mh = latest.signs.indexOf(URGENT_MH) >= 0;
+    h = guideBox("alert", ic("alert") + "Call your OB-GYN right away or go to urgent/emergency care",
+      '<p>Checked in at ' + wFmtDT(latest.dt) + (latest.signs.length ? ' with: <b>' + esc(latest.signs.join(", ")) + '</b>' : '') + (latest.temp ? ' · Temperature: <b>' + esc(latest.temp) + '°F</b>' : '') + '.</p>' +
+      (mh ? '<p><b>988 — Suicide and Crisis Lifeline (call or text, 24/7).</b></p>' : ''));
+  } else {
+    h = guideBox("ok", ic("info") + "The CDC Hear Her red flags", '<p>The CDC Hear Her campaign highlights red-flag symptoms during pregnancy and up to a year after birth. Check anything that applies today, add a temperature if you took one, and log the check-in — if anything is checked, this box will say to call right away.</p>' + (latest ? '<p>Last check-in (' + wFmtDT(latest.dt) + '): nothing flagged.</p>' : ''));
+  }
+  h += '<div class="card"><h3 style="margin-top:0">' + ic("alert") + 'Daily check-in</h3>' +
+    '<div class="wform">' +
+    '<div><label class="f" for="ur-dt">Date &amp; time</label><input type="datetime-local" id="ur-dt" value="' + wNowLocal() + '" /></div>' +
+    '<div><label class="f" for="ur-temp">Temperature (°F, if taken)</label><input type="number" id="ur-temp" step="0.1" inputmode="decimal" placeholder="e.g. 98.6" /></div>' +
+    '</div>' +
+    '<label class="f">Any of these today?</label><div class="chklist">' +
+    URGENT_SIGNS.map(function(s){ return '<label class="chkopt"><input type="checkbox" class="w-ursign" value="' + esc(s) + '" /> <span>' + esc(s) + '</span></label>'; }).join("") +
+    '</div>' + wErr("ur-err") +
+    '<p style="margin-bottom:0"><button class="btn small" id="ur-add" type="button">Log check-in</button></p></div>' +
+    '<h2>Check-in history</h2><div class="card">' + wHist(W.urgent, "urgent", function(e){
+      return '<p style="margin:0"><b>' + wFmtDT(e.dt) + '</b>' + (urgentFlag(e) ? '<span class="flagchip">Call right away</span>' : '<span class="okchip">All clear</span>') + '</p>' +
+        (e.signs.length ? '<p style="margin:2px 0">' + esc(e.signs.join(", ")) + '</p>' : '') +
+        (e.temp ? '<p style="color:var(--muted);margin:2px 0">Temperature: ' + esc(e.temp) + '°F</p>' : '') +
+        (e.signs.indexOf(URGENT_MH) >= 0 ? '<p style="margin:2px 0"><b>988 — Suicide and Crisis Lifeline (call or text, 24/7).</b></p>' : '');
+    }) + '</div>' +
+    wNotes("urgentNotes", W.urgentNotes, "Warning-sign notes");
+  return h;
+}
+
+function pageWatch(tab){
+  var known = {}; WATCH_TABS.forEach(function(t){ known[t[0]] = 1; });
+  if (!known[tab]) tab = "bp";
+  var W = state.watch;
+  var h = band("Healthy Pregnancy — Things to Watch", "Educational tracker based on the categories in our reference guide and the CDC Hear Her warning signs. It does not diagnose — when in doubt, call the care team.") +
+    '<div class="tabs">' + WATCH_TABS.map(function(t){ return '<a href="#watch/' + t[0] + '"' + (tab === t[0] ? ' class="on"' : '') + '>' + esc(t[1]) + '</a>'; }).join("") + '</div>';
+  if (tab === "bp") h += watchBP(W);
+  else if (tab === "diabetes") h += watchDiabetes(W);
+  else if (tab === "preterm") h += watchPreterm(W);
+  else if (tab === "placenta") h += watchPlacenta(W);
+  else if (tab === "clots") h += watchClots(W);
+  else if (tab === "anemia") h += watchAnemia(W);
+  else if (tab === "cholestasis") h += watchCholestasis(W);
+  else if (tab === "movement") h += watchMovement(W);
+  else if (tab === "urgent") h += watchUrgent(W);
+  return h + '</div>';
+}
+
+/* ================= PLAN THE NEXT APPOINTMENT (v1.65) ================= */
+function apptDateKey(a){
+  var m = String((a && a.date) || "").match(/(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})/);
+  if (!m) return null;
+  var months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  return m[3] + "-" + wPad(months.indexOf(m[1]) + 1) + "-" + wPad(+m[2]);
+}
+function pageApptPlan(){
+  var P = state.apptPlan;
+  var h = band("Appointments", "Plan the next one — say what needs scheduling, pick a target date, and mark it booked once it is on the calendar. Duly scheduling: (630) 980-3366.") +
+    '<div class="tabs"><a href="#appointments">Appointments</a><a href="#appointments/plan" class="on">Plan the Next Appointment</a></div>' +
+    '<div class="card"><h3 style="margin-top:0">' + ic("calendar") + 'What needs scheduling?</h3>' +
+    '<label class="f" for="plan-what">What to schedule</label><input type="text" id="plan-what" data-plan="what" placeholder="e.g. 28-week OB check" value="' + esc(P.what) + '" />' +
+    '<label class="f" for="plan-target">Target date — the day to aim for</label><input type="date" id="plan-target" data-plan="target" value="' + esc(P.target) + '" />' +
+    '<label class="chkopt" style="margin-top:14px"><input type="checkbox" id="plan-booked"' + (P.booked ? ' checked' : '') + ' /> <span><b>Booked</b> — it is on the calendar</span></label>' +
+    (P.booked ? '<div class="wform"><div><label class="f" for="plan-bdate">Booked date</label><input type="date" id="plan-bdate" data-plan="bookedDate" value="' + esc(P.bookedDate) + '" /></div><div><label class="f" for="plan-btime">Booked time</label><input type="time" id="plan-btime" data-plan="bookedTime" value="' + esc(P.bookedTime) + '" /></div></div>' : '') +
+    '<label class="f" for="plan-notes">Notes</label><textarea id="plan-notes" rows="3" data-plan="notes" placeholder="Questions to ask, results to bring, anything to remember…">' + esc(P.notes) + '</textarea>' +
+    '<p style="color:var(--muted);font-size:14px;margin-bottom:0">Kept in this session and included in the JSON backup and the printable planner on the Downloads page.</p></div>';
+  if (P.booked && P.bookedDate){
+    h += '<div class="guide ok" style="margin-top:16px"><h3>' + ic("check") + 'Booked' + (P.what ? ' — ' + esc(P.what) : '') + '</h3><p style="margin:2px 0"><b>' + wFmtDT(P.bookedDate) + '</b>' + (P.bookedTime ? ' · ' + wFmtTime(P.bookedTime) : '') + '</p></div>';
+  } else if (P.target){
+    h += '<div class="guide watch" style="margin-top:16px"><h3>' + ic("calendar") + 'Target: ' + wFmtDT(P.target) + '</h3><p style="margin:2px 0">' + (P.what ? esc(P.what) + ' — ' : '') + 'not booked yet. Duly scheduling: <a href="tel:+16309803366">(630) 980-3366</a>.</p></div>';
+  }
+  var vm = P.viewMonth || (P.target ? P.target.slice(0, 7) : wTodayISO().slice(0, 7));
+  var vp = vm.split("-"); var vy = +vp[0], vmo = +vp[1] - 1;
+  var startDay = new Date(vy, vmo, 1).getDay();
+  var daysIn = new Date(vy, vmo + 1, 0).getDate();
+  var prevDays = new Date(vy, vmo, 0).getDate();
+  var total = Math.ceil((startDay + daysIn) / 7) * 7;
+  var apptMap = {};
+  allAppointments().forEach(function(a){ var k = apptDateKey(a); if (k){ if (!apptMap[k]) apptMap[k] = []; apptMap[k].push(a.title); } });
+  if (P.booked && P.bookedDate && P.what){ if (!apptMap[P.bookedDate]) apptMap[P.bookedDate] = []; apptMap[P.bookedDate].push(P.what + " (booked)"); }
+  var todayK = wTodayISO();
+  var cells = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(function(d){ return '<div class="cdow">' + d + '</div>'; }).join("");
+  for (var i = 0; i < total; i++){
+    var dnum, dkey, dim = false;
+    if (i < startDay){ dnum = prevDays - startDay + 1 + i; var pd = new Date(vy, vmo - 1, dnum); dkey = pd.getFullYear() + "-" + wPad(pd.getMonth() + 1) + "-" + wPad(pd.getDate()); dim = true; }
+    else if (i >= startDay + daysIn){ dnum = i - startDay - daysIn + 1; var nd = new Date(vy, vmo + 1, dnum); dkey = nd.getFullYear() + "-" + wPad(nd.getMonth() + 1) + "-" + wPad(nd.getDate()); dim = true; }
+    else { dnum = i - startDay + 1; dkey = vy + "-" + wPad(vmo + 1) + "-" + wPad(dnum); }
+    var cls = "calday" + (dim ? " dim" : "") + (dkey === todayK ? " today" : "") + (P.target && dkey === P.target ? " target" : "");
+    var mark = apptMap[dkey] ? '<span class="cdot"></span><span class="clab">' + esc(apptMap[dkey].join(" · ")) + '</span>' : "";
+    cells += '<div class="' + cls + '"><span class="dn">' + dnum + '</span>' + mark + '</div>';
+  }
+  var monthAppts = Object.keys(apptMap).filter(function(k){ return k.slice(0, 7) === vm; }).sort().map(function(k){
+    return '<p style="margin:4px 0">' + ic("calendar") + '<b>' + wFmtDT(k) + '</b> — ' + esc(apptMap[k].join(" · ")) + '</p>';
+  }).join("");
+  h += '<h2>The calendar</h2><div class="card"><div class="calhead"><button type="button" class="btn small ghost" data-plannav="-1">← Prev</button><h3>' + WK_MON[vmo] + ' ' + vy + '</h3><button type="button" class="btn small ghost" data-plannav="1">Next →</button></div>' +
+    '<div class="calgrid">' + cells + '</div>' +
+    '<p style="color:var(--muted);font-size:14px;margin:12px 0 0"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral)"></span> = appointment day · gold = your target date · blue outline = today.</p>' +
+    (monthAppts ? '<div style="margin-top:10px">' + monthAppts + '</div>' : '<p style="color:var(--muted);margin:10px 0 0">No appointments on the calendar this month.</p>') + '</div>';
+  return h + '</div>';
+}
 /* ================= WEEKEND SCHEDULE ================= */
 var BASE_WEEKENDS = [
   {start:"2026-11-14", end:"2026-11-15", task:"Clear out nursery"},
@@ -2092,8 +2585,8 @@ function safetyResults(q){
 
 function pageProfile(){
   var best = photoByKey("us-20w-3d-face");
-  var info = [["NAME","Jonathan Malick Anderson (\u201CTrey\u201D)"],["SEX","Boy"],["WEIGHT","13 oz \u00B7 Nov 13"],["PROJECTED BIRTHDATE","April 2, 2027"],["LATEST BPM","155"],["STATUS",'<span class="gdot"></span>Active']];
-  var h = band("Trey's Profile", "The official player card for the smallest Anderson — latest heartbeat from the December 11, 2026 fetal echocardiogram at 24w 0d; 13 oz remains his November 13 anatomy-scan weight.") +
+  var info = [["NAME","Jonathan Malick Anderson (\u201CTrey\u201D)"],["SEX","Boy"],["WEIGHT","13 oz \u00B7 Nov 13"],["PROJECTED BIRTHDATE","April 2, 2027"],["LATEST BPM","144"],["STATUS",'<span class="gdot"></span>Active']];
+  var h = band("Trey's Profile", "The official player card for the smallest Anderson — latest heartbeat 144 BPM from the December 30, 2026 OBGYN appointment at 26w 5d; 13 oz remains his November 13 anatomy-scan weight.") +
     '<div class="card"><div class="prohero">' +
     '<figure style="margin:0"><div class="prophoto">' + phImg(best.src, best.caption) + '</div><figcaption style="font-size:13.5px;color:var(--muted);text-align:center;padding-top:8px">His best photo — the 3D face from the Week 20 scan</figcaption></figure>' +
     '<div><p class="proname"><span class="fn">JONATHAN</span><span class="ln">ANDERSON</span></p>' +
@@ -2109,6 +2602,10 @@ function pageProfile(){
     '<div class="ss-cell"><small>MOM BP</small><b>113/79</b></div>' +
     '</div></div>' +
     '<p style="color:var(--muted);margin:14px 0 0">Interim update only: all four heart chambers are present. All five photos are in; the doctor\'s full findings and other analytics are still to come, so the full report is not complete yet. Last recorded weight: <b>13 oz on November 13</b>.</p></div>';
+  h += '<h2>' + ic("heart") + 'Heartbeat history</h2><div class="card">' +
+    HEALTH_TRACKING.heartbeatHistory.map(function(x){
+      return '<div class="histrow"><div class="hm"><p style="margin:0"><b>' + x.bpm + ' BPM</b> · ' + esc(x.date) + ' · ' + esc(x.gestationalAge) + ' · ' + esc(x.appointment) + '</p></div></div>';
+    }).join("") + '<p style="color:var(--muted);margin-bottom:0">Latest first — 144 BPM at the December 30 OBGYN appointment is his current heartbeat; the December 11 echo (155 BPM) and November 13 anatomy scan (147 BPM) stay in his history.</p></div>';
   var scale = [[0,"Requires medical attention immediately"],[1,"Requires medical attention"],[2,"Probably needs medical attention"],[3,"Average health"],[4,"Healthy"],[5,"Very healthy"]];
   h += '<h2>' + ic("heart") + 'Health Score</h2><div class="card"><p style="margin-top:0;font-size:19px"><b style="font-family:Marcellus,serif;font-size:27px">5/5</b> \u2014 Very Healthy <span class="gdot"></span></p><p style="color:var(--muted);margin-top:0">Last scored at the November 13 anatomy scan; the December 11 doctor\u2019s full findings are still to come.</p>' +
     scale.map(function(s){
@@ -2242,6 +2739,106 @@ function bindPage(page, parts){
   if (page === "appointments"){
     var ta = document.getElementById("appt-notes");
     if (ta) ta.addEventListener("input", function(){ state.apptNotes = ta.value; });
+    /* Plan the Next Appointment sub-page */
+    v.querySelectorAll("[data-plan]").forEach(function(inp){
+      var f = inp.getAttribute("data-plan");
+      inp.addEventListener("input", function(){ state.apptPlan[f] = inp.value; });
+      inp.addEventListener("change", function(){
+        state.apptPlan[f] = inp.value;
+        if (f === "target" && inp.value){ state.apptPlan.viewMonth = inp.value.slice(0, 7); route(); }
+      });
+    });
+    var pb = document.getElementById("plan-booked");
+    if (pb) pb.addEventListener("change", function(){ state.apptPlan.booked = pb.checked; route(); });
+    v.querySelectorAll("[data-plannav]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var P = state.apptPlan;
+        var vm = P.viewMonth || (P.target ? P.target.slice(0, 7) : wTodayISO().slice(0, 7));
+        var pp = vm.split("-");
+        var d = new Date(+pp[0], (+pp[1] - 1) + (+b.getAttribute("data-plannav")), 1);
+        P.viewMonth = d.getFullYear() + "-" + wPad(d.getMonth() + 1);
+        route();
+      });
+    });
+  }
+  if (page === "watch"){
+    var wtab = parts[1] || "bp";
+    var W = state.watch;
+    function wval(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+    function wfail(id, msg){ var e = document.getElementById(id); if (e) e.textContent = msg; }
+    function won(id, fn){ var b = document.getElementById(id); if (b) b.addEventListener("click", fn); }
+    function wchecked(cls){ var out = []; v.querySelectorAll("." + cls).forEach(function(c){ if (c.checked) out.push(c.value); }); return out; }
+    v.querySelectorAll("[data-wnote]").forEach(function(t){
+      t.addEventListener("input", function(){ W[t.getAttribute("data-wnote")] = t.value; });
+    });
+    v.querySelectorAll("[data-wstatus]").forEach(function(s){
+      s.addEventListener("change", function(){ W[s.getAttribute("data-wstatus")] = s.value; route(); });
+    });
+    v.querySelectorAll("[data-wdel]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var pp = b.getAttribute("data-wdel").split("|");
+        var arr = W[pp[0]], i = +pp[1];
+        if (arr && arr[i] !== undefined){ arr.splice(i, 1); route(); }
+      });
+    });
+    if (wtab === "bp") won("bp-add", function(){
+      var sys = parseInt(wval("bp-sys"), 10), dia = parseInt(wval("bp-dia"), 10);
+      if (!sys || !dia){ wfail("bp-err", "Enter both numbers — systolic (top) and diastolic (bottom) — first."); return; }
+      W.bp.push({dt: wval("bp-dt") || wNowLocal(), sys: sys, dia: dia, protein: wval("bp-protein"), symptoms: wchecked("w-bpsym"), notes: wval("bp-notes")});
+      route();
+    });
+    if (wtab === "diabetes"){
+      won("gd-sadd", function(){
+        if (!wval("gd-sresult")){ wfail("gd-serr", "Write the screening result first."); return; }
+        W.gdScreen.push({date: wval("gd-sdate") || wTodayISO(), type: wval("gd-stype"), result: wval("gd-sresult")});
+        route();
+      });
+      won("gd-gadd", function(){
+        var gv = parseFloat(wval("gd-gval"));
+        if (!gv && gv !== 0){ wfail("gd-gerr", "Enter the glucose value in mg/dL first."); return; }
+        W.gdGlucose.push({dt: wval("gd-gdt") || wNowLocal(), type: wval("gd-gtype"), value: gv, notes: wval("gd-gnotes")});
+        route();
+      });
+    }
+    if (wtab === "preterm") won("pt-add", function(){
+      W.preterm.push({dt: wval("pt-dt") || wNowLocal(), contractions: wval("pt-num"), fluid: wval("pt-fluid"), pressure: wval("pt-press"), notes: wval("pt-notes")});
+      route();
+    });
+    if (wtab === "placenta") won("pl-add", function(){
+      W.placenta.push({dt: wval("pl-dt") || wNowLocal(), amount: wval("pl-amt"), pain: wval("pl-pain"), notes: wval("pl-notes")});
+      route();
+    });
+    if (wtab === "clots") won("cl-add", function(){
+      W.clots.push({dt: wval("cl-dt") || wNowLocal(), signs: wchecked("w-clotsign")});
+      route();
+    });
+    if (wtab === "anemia") won("an-add", function(){
+      if (!wval("an-result")){ wfail("an-err", "Write the lab result first."); return; }
+      W.labs.push({date: wval("an-date") || wTodayISO(), test: wval("an-test"), result: wval("an-result"), notes: wval("an-notes")});
+      route();
+    });
+    if (wtab === "cholestasis"){
+      won("ch-add", function(){
+        var sev = parseInt(wval("ch-sev"), 10);
+        if (isNaN(sev)){ wfail("ch-err", "Rate the itching from 0 to 10 first."); return; }
+        W.itch.push({dt: wval("ch-dt") || wNowLocal(), severity: Math.max(0, Math.min(10, sev)), palms: wval("ch-palms"), rash: wval("ch-rash"), notes: wval("ch-notes")});
+        route();
+      });
+      won("ch-badd", function(){
+        var bv = parseFloat(wval("ch-bval"));
+        if (!bv && bv !== 0){ wfail("ch-berr", "Enter the bile-acid value first."); return; }
+        W.bile.push({date: wval("ch-bdate") || wTodayISO(), value: bv});
+        route();
+      });
+    }
+    if (wtab === "movement") won("mv-add", function(){
+      W.movement.push({dt: wval("mv-dt") || wNowLocal(), minutes: wval("mv-min"), count: wval("mv-cnt"), pattern: wval("mv-pat"), notes: wval("mv-notes")});
+      route();
+    });
+    if (wtab === "urgent") won("ur-add", function(){
+      W.urgent.push({dt: wval("ur-dt") || wNowLocal(), signs: wchecked("w-ursign"), temp: wval("ur-temp")});
+      route();
+    });
   }
   if (page === "schedule"){
     var wbtn = document.getElementById("add-weekend-btn");
@@ -2320,7 +2917,7 @@ function bindPage(page, parts){
       b.addEventListener("click", function(){ downloadPhoto(b.getAttribute("data-dl")); });
     });
     document.getElementById("json-btn").addEventListener("click", function(){
-      var backup = { site:"Baby Anderson — website edition", version:"v1.60", exported:new Date().toISOString(), sessionEdits: state, healthTracking: HEALTH_TRACKING, extraAppointments: EXTRA_APPOINTMENTS, data: DATA, top500RegistryPicks: TOP500 };
+      var backup = { site:"Baby Anderson — website edition", version:"v1.65", exported:new Date().toISOString(), sessionEdits: state, healthTracking: HEALTH_TRACKING, healthyPregnancyWatch: state.watch, nextAppointmentPlan: state.apptPlan, extraAppointments: EXTRA_APPOINTMENTS, data: DATA, top500RegistryPicks: TOP500 };
       downloadBlob(new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"}), "baby-anderson-backup.json");
     });
     document.getElementById("planner-btn").addEventListener("click", function(){
@@ -2341,7 +2938,30 @@ function bindPage(page, parts){
           return "<h3>" + esc(cat) + "</h3><ul>" + jmAdded.filter(function(c){ return c.category===cat; }).map(function(it){ return "<li>" + (state.checked["jmreg|" + cat + "|" + it.title] ? "☑ " : "☐ ") + esc(it.title) + "</li>"; }).join("") + "</ul>";
         }).join("");
       }
-      var doc = "<!doctype html><html><head><meta charset='utf-8'><title>Baby Anderson — Planner</title><style>body{font-family:Georgia,serif;margin:40px;color:#17334D}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px 10px;text-align:left}</style></head><body><h1>Baby Anderson — Appointments &amp; Checklists</h1><p>Jonathan Malick Anderson (“Trey”) · Due April 2, 2027 · Last heartbeat 155 BPM (December 11 fetal echocardiogram, 24w 0d) · All four heart chambers present · Kameisha's blood pressure 113/79 · November 13 weight 13 oz · All five photos are in · Doctor's full findings and other analytics still to come</p><table><tr><th>Date</th><th>Appointment</th><th>Where</th><th>Notes</th></tr>" + rows + "</table>" + lists + "</body></html>";
+      var W = state.watch || {};
+      function wlist(items){ return items.length ? "<ul>" + items.join("") + "</ul>" : "<p>Nothing logged.</p>"; }
+      function wrev(arr){ return (arr || []).slice().reverse(); }
+      var bpRows = wrev(W.bp).map(function(e){ var c = bpClassify(e); return "<tr><td>" + esc(wFmtDT(e.dt)) + "</td><td>" + e.sys + "/" + e.dia + "</td><td>" + esc(c.cat) + "</td><td>" + esc(c.action) + (e.notes ? " Note: " + esc(e.notes) : "") + "</td></tr>"; }).join("");
+      var watchHtml = "<h2>Healthy Pregnancy — Things to Watch</h2>" +
+        "<h3>Blood pressure &amp; preeclampsia</h3>" + (bpRows ? "<table><tr><th>When</th><th>Reading</th><th>Category</th><th>Action</th></tr>" + bpRows + "</table>" : "<p>No readings logged.</p>") + (W.bpNotes ? "<p>Notes: " + esc(W.bpNotes) + "</p>" : "") +
+        "<h3>Gestational diabetes</h3><p>Status: " + esc(W.gdStatus || "") + "</p>" +
+        wlist(wrev(W.gdScreen).map(function(e){ return "<li>Screening — " + esc(e.type) + " · " + esc(wFmtDT(e.date)) + (e.result ? " · Result: " + esc(e.result) : "") + "</li>"; })
+          .concat(wrev(W.gdGlucose).map(function(e){ return "<li>Glucose — " + esc(e.value) + " mg/dL · " + esc(e.type) + " · " + esc(wFmtDT(e.dt)) + (gdAbove(e) ? " · ABOVE common target" : " · in target") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; }))) + (W.gdNotes ? "<p>Notes: " + esc(W.gdNotes) + "</p>" : "") +
+        "<h3>Preterm labor &amp; leaking fluid</h3>" + wlist(wrev(W.preterm).map(function(e){ return "<li>" + esc(wFmtDT(e.dt)) + " — contractions in the last hour: " + esc(e.contractions || "0") + " · fluid: " + esc(e.fluid) + " · pelvic pressure: " + esc(e.pressure) + (pretermFlag(e) ? " · CALL THE OB TEAM NOW" : "") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; })) + (W.pretermNotes ? "<p>Notes: " + esc(W.pretermNotes) + "</p>" : "") +
+        "<h3>Placenta watch</h3><p>Status: " + esc(W.placentaStatus || "") + "</p>" + wlist(wrev(W.placenta).map(function(e){ return "<li>" + esc(wFmtDT(e.dt)) + " — " + esc(e.amount) + " bleeding · pain: " + esc(e.pain) + (placentaFlag(e) ? " · ER / 911" : "") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; })) + (W.placentaNotes ? "<p>Notes: " + esc(W.placentaNotes) + "</p>" : "") +
+        "<h3>Blood clots (DVT / PE) check-ins</h3>" + wlist(wrev(W.clots).map(function(e){ return "<li>" + esc(wFmtDT(e.dt)) + " — " + (e.signs.length ? "Signs noted: " + esc(e.signs.join(", ")) + " · GET EVALUATED URGENTLY" : "no signs noted") + "</li>"; })) + (W.clotsNotes ? "<p>Notes: " + esc(W.clotsNotes) + "</p>" : "") +
+        "<h3>Anemia &amp; infections</h3><p>Group B Strep: " + esc(W.gbsStatus || "") + " · UTI: " + esc(W.utiStatus || "") + "</p>" + wlist(wrev(W.labs).map(function(e){ return "<li>" + esc(e.test) + " · " + esc(wFmtDT(e.date)) + (e.result ? " · Result: " + esc(e.result) : "") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; })) + (W.anemiaNotes ? "<p>Notes: " + esc(W.anemiaNotes) + "</p>" : "") +
+        "<h3>Cholestasis (ICP)</h3>" + wlist(wrev(W.itch).map(function(e){ return "<li>Itching — " + esc(wFmtDT(e.dt)) + " · severity " + esc(e.severity) + "/10 · palms &amp; soles: " + esc(e.palms) + " · rash: " + esc(e.rash) + (itchFlag(e) ? " · CALL THE OB TEAM PROMPTLY" : "") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; })
+          .concat(wrev(W.bile).map(function(e){ return "<li>Bile acids — " + esc(e.value) + " µmol/L · " + esc(wFmtDT(e.date)) + "</li>"; }))) + (W.cholNotes ? "<p>Notes: " + esc(W.cholNotes) + "</p>" : "") +
+        "<h3>Baby's movement</h3>" + wlist(wrev(W.movement).map(function(e){ return "<li>" + esc(wFmtDT(e.dt)) + " — pattern: " + esc(e.pattern) + (e.minutes ? " · minutes to 10 movements: " + esc(e.minutes) : "") + (e.count ? " · movements in 2 hours: " + esc(e.count) : "") + (moveFlag(e) ? " · CALL THE CARE TEAM RIGHT AWAY" : "") + (e.notes ? " · " + esc(e.notes) : "") + "</li>"; })) + (W.movementNotes ? "<p>Notes: " + esc(W.movementNotes) + "</p>" : "") +
+        "<h3>Urgent warning signs (CDC Hear Her) check-ins</h3>" + wlist(wrev(W.urgent).map(function(e){ return "<li>" + esc(wFmtDT(e.dt)) + " — " + (urgentFlag(e) ? "FLAGGED: " + esc(e.signs.join(", ")) + (e.temp ? " · temp " + esc(e.temp) + "°F" : "") + " · CALL OB-GYN RIGHT AWAY" : "all clear" + (e.temp ? " · temp " + esc(e.temp) + "°F" : "")) + "</li>"; })) + (W.urgentNotes ? "<p>Notes: " + esc(W.urgentNotes) + "</p>" : "");
+      var P = state.apptPlan || {};
+      var planHtml = "<h2>Plan the Next Appointment</h2><p>" +
+        (P.what ? "To schedule: <b>" + esc(P.what) + "</b><br>" : "Nothing being planned right now.<br>") +
+        (P.target ? "Target date: " + esc(wFmtDT(P.target)) + "<br>" : "") +
+        (P.booked ? "Booked: " + (P.bookedDate ? esc(wFmtDT(P.bookedDate)) : "yes") + (P.bookedTime ? " at " + esc(wFmtTime(P.bookedTime)) : "") + "<br>" : (P.target ? "Not booked yet.<br>" : "")) +
+        (P.notes ? "Notes: " + esc(P.notes) : "") + "</p>";
+      var doc = "<!doctype html><html><head><meta charset='utf-8'><title>Baby Anderson — Planner</title><style>body{font-family:Georgia,serif;margin:40px;color:#17334D}table{border-collapse:collapse}td,th{border:1px solid #999;padding:6px 10px;text-align:left}</style></head><body><h1>Baby Anderson — Appointments &amp; Checklists</h1><p>Jonathan Malick Anderson (“Trey”) · Due April 2, 2027 · Last heartbeat 144 BPM (December 30, 2026 OBGYN appointment, 26w 5d) · December 11 fetal echocardiogram: 155 BPM, all four heart chambers present · Kameisha's blood pressure 121/80 (Dec 30) · November 13 weight 13 oz · Doctor's full findings and other analytics still to come</p><table><tr><th>Date</th><th>Appointment</th><th>Where</th><th>Notes</th></tr>" + rows + "</table>" + watchHtml + planHtml + lists + "</body></html>";
       downloadBlob(new Blob([doc], {type:"text/html"}), "baby-anderson-planner.html");
     });
     document.getElementById("zip-btn").addEventListener("click", function(){
